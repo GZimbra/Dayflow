@@ -23,6 +23,7 @@ public static class ServicosCore
         s.AddSingleton<ServicoLembretes>();
         s.AddSingleton<ServicoConclusoes>();
         s.AddSingleton<ServicoHorarios>();
+        s.AddSingleton<Sincronizacao.ServicoSincronizacao>();
         return s;
     }
 }

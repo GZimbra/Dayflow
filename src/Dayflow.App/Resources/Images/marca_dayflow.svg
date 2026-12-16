@@ -1,10 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Marca para uso dentro do app (trilho de navegação). -->
 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 456 456">
-  <rect width="456" height="456" rx="104" fill="#F26A1B"/>
-  <g transform="translate(228 236)">
-    <path d="M-92,22 A92,92 0 0 1 92,22 Z" fill="#111111"/>
-    <rect x="-118" y="22" width="236" height="16" rx="8" fill="#FFFFFF"/>
-    <path d="M-70,-6 L-34,-6 L-34,-34 L2,-34 L18,-14 L74,-78" fill="none" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect width="456" height="456" rx="104" fill="#FFA600"/>
+  <g transform="translate(228 228) scale(1.25) translate(-228 -228)">
+  <g transform="translate(0 24)">
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M137.93,280 A104,104 0 1 1 318.07,280" stroke="#CC8500" stroke-width="34"/>
+    <path d="M137.93,280 A104,104 0 0 1 310.84,165.12" stroke="#17171A" stroke-width="34"/>
+    <path d="M184,230 L214,259 L272,198" stroke="#17171A" stroke-width="30"/>
   </g>
+  <circle cx="310.84" cy="165.12" r="11" fill="#FFA600"/>
+  </g>
+</g>
 </svg>

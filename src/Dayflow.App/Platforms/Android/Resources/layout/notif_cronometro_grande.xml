@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:background="@drawable/notif_fundo"
+    android:orientation="vertical" android:padding="18dp">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:background="@drawable/notif_selo" android:paddingStart="10dp" android:paddingEnd="10dp"
+            android:paddingTop="4dp" android:paddingBottom="4dp"
+            android:text="● AO VIVO" android:textColor="#FFB733" android:textSize="11sp"
+            android:textStyle="bold" android:letterSpacing="0.08" />
+        <TextView android:id="@+id/n_inicio"
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:gravity="end" android:textColor="#A09D96" android:textSize="12sp" />
+    </LinearLayout>
+
+    <TextView android:id="@+id/n_titulo"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:textColor="#F5F3EF" android:textSize="20sp" android:textStyle="bold"
+        android:maxLines="2" android:ellipsize="end" />
+
+    <Chronometer android:id="@+id/n_tempo"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:textColor="#FFA600" android:textSize="48sp" android:textStyle="bold"
+        android:fontFamily="monospace" />
+
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="14dp" android:orientation="horizontal">
+        <TextView android:id="@+id/n_pausar"
+            android:layout_width="0dp" android:layout_height="46dp" android:layout_weight="1"
+            android:background="@drawable/notif_pilula" android:gravity="center"
+            android:text="❚❚  Pausar" android:textColor="#17171A" android:textSize="15sp" android:textStyle="bold" />
+        <TextView android:id="@+id/n_abrir"
+            android:layout_width="0dp" android:layout_height="46dp" android:layout_weight="1"
+            android:layout_marginStart="10dp"
+            android:background="@drawable/notif_pilula_neutra" android:gravity="center"
+            android:text="Abrir Dayflow" android:textColor="#F5F3EF" android:textSize="15sp" android:textStyle="bold" />
+    </LinearLayout>
+</LinearLayout>

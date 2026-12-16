@@ -17,6 +17,50 @@ public sealed class LinhaProjetoVm(HorasProjeto h, int total)
     public string Tempo => Fmt.Duracao(h.Minutos);
     public double Fracao => total == 0 ? 0 : (double)h.Minutos / total;
     public string Percentual => total == 0 ? "" : $"{Fracao:P0}".Replace(" ", "", StringComparison.Ordinal);
+    public GridLength ColunaCheia => new(Math.Max(0.0001, Fracao), GridUnitType.Star);
+    public GridLength ColunaVazia => new(Math.Max(0.0001, 1 - Fracao), GridUnitType.Star);
+}
+
+/// <summary>Variação contra o período anterior, no estilo "(+14%)". <c>MaiorMelhor=false</c> inverte a cor (ex.: em aberto).</summary>
+public sealed record Variacao(string Texto, Color Cor, string Seta)
+{
+    private static readonly Color Bom = Color.FromArgb("#3DBE84");
+    private static readonly Color Ruim = Color.FromArgb("#E5484D");
+    private static readonly Color Neutro = Color.FromArgb("#A09D96");
+    public static readonly Variacao Nenhuma = new("sem base anterior", Neutro, "");
+
+    public static Variacao Percentual(double atual, double anterior, bool maiorMelhor = true)
+    {
+        if (anterior <= 0) return atual <= 0 ? new("(=)", Neutro, "") : new("(novo)", maiorMelhor ? Bom : Ruim, "▲");
+        var v = (atual - anterior) / anterior;
+        return Montar(v, $"({(v >= 0 ? "+" : "−")}{Math.Abs(v) * 100:0}%)", maiorMelhor);
+    }
+
+    /// <summary>Diferença em pontos percentuais (para taxas e participação).</summary>
+    public static Variacao Pontos(double atual, double anterior, bool maiorMelhor = true)
+    {
+        var d = (atual - anterior) * 100;
+        return Montar(d / 100, $"({(d >= 0 ? "+" : "−")}{Math.Abs(d):0} p.p.)", maiorMelhor);
+    }
+
+    private static Variacao Montar(double v, string texto, bool maiorMelhor)
+    {
+        if (Math.Abs(v) < 0.005) return new(texto.Replace("+", "", StringComparison.Ordinal).Replace("−", "", StringComparison.Ordinal), Neutro, "■");
+        var subiu = v > 0;
+        return new(texto, subiu == maiorMelhor ? Bom : Ruim, subiu ? "▲" : "▼");
+    }
+}
+
+/// <summary>Linha "participação por projeto": % do tempo do período e variação contra o anterior.</summary>
+public sealed class LinhaParticipacaoVm(HorasProjeto h, int total, double fracaoAnterior, bool temAnterior)
+{
+    public string Nome => h.Nome;
+    public Color Cor => Fmt.Cor(h.Cor);
+    public string Inicial => h.Nome.Length > 0 ? h.Nome[..1].ToUpperInvariant() : "?";
+    public double Fracao => total == 0 ? 0 : (double)h.Minutos / total;
+    public string Percentual => $"{Fracao * 100:0}%";
+    public string Tempo => Fmt.Duracao(h.Minutos);
+    public Variacao Variacao => temAnterior ? Variacao.Pontos(Fracao, fracaoAnterior) : Variacao.Nenhuma;
 }
 
 public sealed class LinhaTarefaVm(LinhaTarefaRelatorio t, string? corProjeto = null)
@@ -31,11 +75,12 @@ public sealed class LinhaTarefaVm(LinhaTarefaRelatorio t, string? corProjeto = n
     };
     public Color StatusFundo => t.Situacao switch
     {
-        SituacaoNoPeriodo.Concluida => Color.FromArgb("#F26A1B"),
-        SituacaoNoPeriodo.Cancelada => Color.FromArgb("#E5E5E2"),
-        _ => Color.FromArgb("#111111"),
+        SituacaoNoPeriodo.Concluida => Color.FromArgb("#FFA600"),
+        SituacaoNoPeriodo.Cancelada => Color.FromArgb("#3A3A40"),
+        _ => Color.FromArgb("#F5F3EF"),
     };
-    public Color StatusTexto => t.Situacao == SituacaoNoPeriodo.Cancelada ? Color.FromArgb("#6B6B6B") : Colors.White;
+    // Texto escuro sobre laranja/claro (contraste); claro sobre o cinza de cancelada.
+    public Color StatusTexto => t.Situacao == SituacaoNoPeriodo.Cancelada ? Color.FromArgb("#C9C6BF") : Color.FromArgb("#17171A");
     public TextDecorations Riscado => t.Situacao == SituacaoNoPeriodo.Cancelada ? TextDecorations.Strikethrough : TextDecorations.None;
     public string Projeto => t.Projeto;
     public string Tempo => t.MinutosNoPeriodo > 0 ? Fmt.Duracao(t.MinutosNoPeriodo) : "—";
@@ -70,6 +115,7 @@ public sealed partial class RelatoriosViewModel : VmBase, IRecipient<DadosAltera
     private readonly ServicoConclusoes _conclusoes;
     private Relatorio? _ultimo;
     private RelatorioEconomia? _economia;
+    private Relatorio? _anterior;
 
     public RelatoriosViewModel(ServicoRelatorios relatorios, ServicoConclusoes conclusoes, IExportador exportador, IRelogioCivil relogio, IDialogos d,
         ILogger<RelatoriosViewModel> log) : base(d, log)
@@ -85,6 +131,20 @@ public sealed partial class RelatoriosViewModel : VmBase, IRecipient<DadosAltera
 
     public SeletorPeriodo Periodo { get; }
     public ObservableCollection<LinhaProjetoVm> PorProjeto { get; } = new ColecaoObservavel<LinhaProjetoVm>();
+    public ObservableCollection<LinhaParticipacaoVm> Participacao { get; } = new ColecaoObservavel<LinhaParticipacaoVm>();
+
+    // Comparação com o período anterior (estilo relatório: "(+14%)")
+    [ObservableProperty] private Variacao _varTempo = Variacao.Nenhuma;
+    [ObservableProperty] private Variacao _varConcluidas = Variacao.Nenhuma;
+    [ObservableProperty] private Variacao _varEmAberto = Variacao.Nenhuma;
+    [ObservableProperty] private Variacao _varTaxa = Variacao.Nenhuma;
+    [ObservableProperty] private Variacao _varMedia = Variacao.Nenhuma;
+    [ObservableProperty] private Variacao _varDias = Variacao.Nenhuma;
+    [ObservableProperty] private string _comparacaoTexto = "";
+    [ObservableProperty] private string _diasComRegistro = "0";
+    [ObservableProperty] private string _diasComRegistroDe = "";
+    [ObservableProperty] private string _perguntaSecao = "";
+    [ObservableProperty] private string _projetoLider = "—";
     public ObservableCollection<LinhaTarefaVm> Concluidas { get; } = new ColecaoObservavel<LinhaTarefaVm>();
     public ObservableCollection<LinhaTarefaVm> EmAberto { get; } = new ColecaoObservavel<LinhaTarefaVm>();
     public ObservableCollection<LinhaTarefaVm> Canceladas { get; } = new ColecaoObservavel<LinhaTarefaVm>();
@@ -103,6 +163,8 @@ public sealed partial class RelatoriosViewModel : VmBase, IRecipient<DadosAltera
     [ObservableProperty] private int _qtdCanceladas;
     [ObservableProperty] private bool _semTempo;
     [ObservableProperty] private string _taxa = "—";
+    /// <summary>Taxa de conclusão 0..1 para o medidor (gauge).</summary>
+    [ObservableProperty] private double _taxaValor;
     [ObservableProperty] private string _mediaDia = "—";
     [ObservableProperty] private string _periodoTexto = "";
     [ObservableProperty] private string _aba = "concluidas";
@@ -168,6 +230,9 @@ public sealed partial class RelatoriosViewModel : VmBase, IRecipient<DadosAltera
         var per = Periodo.Atual;
         var r = await _relatorios.RelatorioAsync(per);
         var e = await _conclusoes.EconomiaAsync(per);
+        Relatorio? ant = null;
+        try { ant = await _relatorios.RelatorioAsync(Periodo.PeriodoAnterior()); }
+        catch (RegraDeNegocioException) { /* sem base de comparação */ }
         if (!EhAtual(g)) return;
         _ultimo = r;
         TempoTotal = Fmt.Duracao(r.MinutosTotais);
@@ -183,12 +248,15 @@ public sealed partial class RelatoriosViewModel : VmBase, IRecipient<DadosAltera
         SemTempo = r.MinutosTotais == 0;
         var total = QtdConcluidas + QtdEmAberto;
         Taxa = total == 0 ? "—" : $"{(double)QtdConcluidas / total:P0}".Replace(" ", "", StringComparison.Ordinal);
+        TaxaValor = total == 0 ? 0 : (double)QtdConcluidas / total;
         var dias = Math.Max(1, r.Periodo.Dias);
         MediaDia = Fmt.Duracao(r.MinutosTotais / dias) + "/dia";
         PeriodoTexto = r.Periodo.Inicio == r.Periodo.Fim
             ? r.Periodo.Inicio.ToString("dddd, dd 'de' MMMM 'de' yyyy", Fmt.PtBr)
             : $"{r.Periodo.Inicio.ToString("dd/MM/yyyy", Fmt.PtBr)} a {r.Periodo.Fim.ToString("dd/MM/yyyy", Fmt.PtBr)} · {dias} dias";
         AtualizarLista();
+        _anterior = ant;
+        Comparar(r, ant);
 
         _economia = e;
         EconomiaMensal = Fmt.Duracao((int)Math.Round(e.MinutosPorMesTotal));
@@ -198,6 +266,40 @@ public sealed partial class RelatoriosViewModel : VmBase, IRecipient<DadosAltera
         EconomiaItensOcultos = Math.Max(0, e.Itens.Count - 20) is var n and > 0 ? $"+ {n} no relatório exportado" : "";
         SemEconomia = e.Itens.Count == 0;
     });
+
+    private void Comparar(Relatorio r, Relatorio? ant)
+    {
+        var conc = r.Concluidas.Count();
+        var abertas = r.EmAberto.Count();
+        var dias = Math.Max(1, r.Periodo.Dias);
+        var diasReg = r.PorDia.Count(d => d.Minutos > 0);
+        DiasComRegistro = diasReg.ToString(Fmt.PtBr);
+        DiasComRegistroDe = $"de {dias} dia(s) no período";
+        ComparacaoTexto = $"comparando com {Periodo.RotuloAnterior}";
+        PerguntaSecao = r.Periodo.Dias == 1 ? "Como foi o seu dia?" : "Como o seu trabalho evoluiu no período?";
+        ProjetoLider = r.PorProjeto.OrderByDescending(p => p.Minutos).FirstOrDefault() is { Minutos: > 0 } l ? l.Nome : "—";
+
+        var fracAnt = new Dictionary<string, double>();
+        if (ant is not null && ant.MinutosTotais > 0)
+            foreach (var p in ant.PorProjeto) fracAnt[p.Nome] = (double)p.Minutos / ant.MinutosTotais;
+        Preencher(Participacao, r.PorProjeto.Where(p => p.Minutos > 0).OrderByDescending(p => p.Minutos)
+            .Select(p => new LinhaParticipacaoVm(p, r.MinutosTotais, fracAnt.GetValueOrDefault(p.Nome), ant is not null && ant.MinutosTotais > 0)));
+
+        if (ant is null)
+        {
+            VarTempo = VarConcluidas = VarEmAberto = VarTaxa = VarMedia = VarDias = Variacao.Nenhuma;
+            return;
+        }
+        var cA = ant.Concluidas.Count();
+        var aA = ant.EmAberto.Count();
+        VarTempo = Variacao.Percentual(r.MinutosTotais, ant.MinutosTotais);
+        VarConcluidas = Variacao.Percentual(conc, cA);
+        VarEmAberto = Variacao.Percentual(abertas, aA, maiorMelhor: false);
+        VarTaxa = conc + abertas == 0 || cA + aA == 0 ? Variacao.Nenhuma
+            : Variacao.Pontos((double)conc / (conc + abertas), (double)cA / (cA + aA));
+        VarMedia = Variacao.Percentual((double)r.MinutosTotais / dias, (double)ant.MinutosTotais / Math.Max(1, ant.Periodo.Dias));
+        VarDias = Variacao.Percentual(diasReg, ant.PorDia.Count(d => d.Minutos > 0));
+    }
 
     [RelayCommand]
     private Task ExportarEconomiaTextoAsync() => ExportarEconomia("txt", "text/plain", ExportadorRelatorio.TextoEconomia);
@@ -220,8 +322,8 @@ public sealed partial class RelatoriosViewModel : VmBase, IRecipient<DadosAltera
         var escolha = await Dialogos.EscolherAsync("Exportar relatório", null, pdf, png, txt, csv);
         switch (escolha)
         {
-            case pdf: await ExportarVisual("pdf", "application/pdf", RelatorioVisual.Pdf); break;
-            case png: await ExportarVisual("png", "image/png", RelatorioVisual.Png); break;
+            case pdf: await ExportarVisual("pdf", "application/pdf", (r, e, g) => RelatorioVisual.Pdf(r, e, g, _anterior)); break;
+            case png: await ExportarVisual("png", "image/png", (r, e, g) => RelatorioVisual.Png(r, e, g, _anterior)); break;
             case txt: await ExportarTextoAsync(); break;
             case csv: await ExportarCsvAsync(); break;
         }

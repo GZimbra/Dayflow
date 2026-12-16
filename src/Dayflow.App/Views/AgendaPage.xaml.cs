@@ -57,7 +57,7 @@ public partial class AgendaPage : ContentPage
         if (width <= 0 || height <= 0) return;
         var largo = width >= height || width >= 900;
         var colCal = (int)Math.Clamp(width * 0.4, 300, 400);
-        var altCal = (int)Math.Max(260, height * 0.45);
+        var altCal = (int)Math.Max(300, height * 0.5);
         var estreito = Infra.Tela.Estreita(width);
         // Altura curta = celular deitado: cabeçalho e cronômetro encolhem para a lista do dia caber.
         var baixo = Infra.Tela.Baixa(height);
@@ -68,7 +68,11 @@ public partial class AgendaPage : ContentPage
         {
             AplicarLayout(largo, colCal, altCal);
             AplicarDensidade(estreito, baixo);
-            AplicarCalendario(recolhivel: !largo && estreito, baixo);
+            // Em pé (celular ou tablet) o calendário abre na semana: o dia (timeline) fica com a maior parte da tela.
+            AplicarCalendario(recolhivel: !largo, baixo);
+            // KPIs do dia: 2×2 na coluna lateral ou no celular em pé; 4 lado a lado no tablet em pé.
+            Infra.Responsivo.Reorganizar(KpisDia, largo || estreito ? 2 : 4);
+            Resources["AltKpiDia"] = baixo || estreito ? 104d : 118d;
         });
     }
 

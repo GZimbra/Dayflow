@@ -1,10 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    Alvo de produção: net10.0-android (API mínima 26).
+    Alvos de produção: net10.0-android (API mínima 26) e net10.0-windows (Windows 10 1809+, WinUI 3, só compila no Windows).
     net10.0 (sem plataforma) existe só para compilar ViewModels/XAML em CI/Linux sem Android SDK.
   -->
   <PropertyGroup>
     <TargetFrameworks>net10.0-android;net10.0</TargetFrameworks>
+    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net10.0-windows10.0.19041.0</TargetFrameworks>
     <OutputType Condition="'$(TargetFramework)' != 'net10.0'">Exe</OutputType>
     <UseMaui>true</UseMaui>
     <SingleProject>true</SingleProject>
@@ -15,8 +16,8 @@
 
     <ApplicationTitle>Dayflow</ApplicationTitle>
     <ApplicationId>com.dayflow.app</ApplicationId>
-    <ApplicationDisplayVersion>1.4.1</ApplicationDisplayVersion>
-    <ApplicationVersion>11</ApplicationVersion>
+    <ApplicationDisplayVersion>1.7.0</ApplicationDisplayVersion>
+    <ApplicationVersion>17</ApplicationVersion>
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">26.0</SupportedOSPlatformVersion>
   </PropertyGroup>
 
@@ -43,6 +44,18 @@
     <RuntimeIdentifiers Condition="'$(Configuration)' == 'Release'">$(DayflowAbis)</RuntimeIdentifiers>
   </PropertyGroup>
 
+  <!-- Windows: .exe não empacotado (sem MSIX/loja), autocontido: roda sem instalar .NET nem Windows App SDK. -->
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <SelfContained>true</SelfContained>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
+    <PublishReadyToRun Condition="'$(Configuration)' == 'Release'">true</PublishReadyToRun>
+    <ApplicationManifest>Platforms/Windows/app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
   <!-- Feature switches de runtime: removem código morto e qualquer caminho de rede embutido no BCL. -->
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
     <DebuggerSupport>false</DebuggerSupport>
@@ -56,8 +69,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <MauiIcon Include="Resources/AppIcon/appicon.svg" ForegroundFile="Resources/AppIcon/appiconfg.svg" Color="#111111" />
-    <MauiSplashScreen Include="Resources/Splash/splash.svg" Color="#111111" BaseSize="160,160" />
+    <MauiIcon Include="Resources/AppIcon/appicon.svg" ForegroundFile="Resources/AppIcon/appiconfg.svg" Color="#17171A" />
+    <MauiSplashScreen Include="Resources/Splash/splash.svg" Color="#17171A" BaseSize="160,160" />
     <MauiFont Include="Resources/Fonts/*.ttf" />
     <MauiImage Include="Resources/Images/*" />
   </ItemGroup>

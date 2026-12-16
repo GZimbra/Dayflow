@@ -58,6 +58,9 @@ public static class Rotulos
     public const string CorSemProjeto = "#9AA3AE";
 }
 
+/// <summary>Trecho real do cronômetro num dia: minutos locais [InicioMin, FimMin).</summary>
+public sealed record SessaoTempo(int TarefaId, int InicioMin, int FimMin);
+
 public sealed record HorasProjeto(int? ProjetoId, string Nome, string Cor, int Minutos);
 public sealed record MinutosDia(DateOnly Dia, int Minutos);
 public sealed record ConcluidasDia(DateOnly Dia, int Quantidade);

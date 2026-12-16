@@ -1,19 +1,20 @@
 <div align="center">
-  <h1>《 Dayflow — Rotina de trabalho offline para Android 》</h1>
+  <h1>《 Dayflow — Rotina de trabalho offline para Android e Windows 》</h1>
 
   <img src="docs/linkedin/00-capa-logo.png" width="380" alt="Dayflow" />
 
-  <p>Gerenciador de rotina diária de trabalho para Android (tablet primeiro), em .NET MAUI e SQLite local, 100% offline: sem backend, login, sincronização ou telemetria.</p>
+  <p>Gerenciador de rotina diária de trabalho para Android (tablet primeiro) e Windows (PC), em .NET MAUI e SQLite local, 100% offline: sem backend, login, sincronização ou telemetria.</p>
 
   <p>
     <img src="https://img.shields.io/badge/C%23-latest-1B4F72?style=flat-square&logo=csharp&logoColor=white" alt="C#" />
     <img src="https://img.shields.io/badge/.NET-10-1B4F72?style=flat-square&logo=dotnet&logoColor=white" alt=".NET 10" />
     <img src="https://img.shields.io/badge/.NET%20MAUI-10-6A1B9A?style=flat-square&logo=dotnet&logoColor=white" alt=".NET MAUI 10" />
     <img src="https://img.shields.io/badge/Android-API%2026%2B-7B1FA2?style=flat-square&logo=android&logoColor=white" alt="Android API 26+" />
+    <img src="https://img.shields.io/badge/Windows-10%2F11%20x64-0078D4?style=flat-square&logo=windows&logoColor=white" alt="Windows 10/11 x64" />
     <img src="https://img.shields.io/badge/SQLite-sqlite--net%201.11-E67E22?style=flat-square&logo=sqlite&logoColor=white" alt="SQLite" />
     <img src="https://img.shields.io/badge/SkiaSharp-3.119-616161?style=flat-square" alt="SkiaSharp 3.119" />
     <img src="https://img.shields.io/badge/xUnit-v3-2E7D32?style=flat-square" alt="xUnit v3" />
-    <img src="https://img.shields.io/badge/vers%C3%A3o-1.4.1-424242?style=flat-square" alt="Versão 1.4.1" />
+    <img src="https://img.shields.io/badge/vers%C3%A3o-1.7.0-424242?style=flat-square" alt="Versão 1.7.0" />
   </p>
 </div>
 
@@ -23,6 +24,7 @@
 - [Projeto](#projeto)
 - [Tecnologias](#tecnologias)
 - [Como Rodar](#como-rodar)
+- [Versão Windows (PC)](#versão-windows-pc)
 - [Decisões e Desafios](#decisões-e-desafios)
 
 ## Sobre o Repositório
@@ -117,6 +119,9 @@ Todas as agregações estão em `ServicoRelatorios` e `ServicoConclusoes` como c
 | 1.3.2 | Desempenho: recarga só de telas visíveis, rajadas agrupadas, listas em lote, consulta de calendário pré-filtrada (cerca de 9x mais rápida com 1 ano de histórico), log em segundo plano. |
 | 1.4.0 | Layout responsivo por classe de tela (referência POCO X7 Pro, cerca de 443x986 dp), trilho só com ícones no celular deitado, calendário recolhido na semana em pé, safe area Android 15+, nova keystore de assinatura. |
 | 1.4.1 | Tudo visível em pé no celular: tabelas de economia viram cartões abaixo de 600 dp, textos quebram linha em vez de cortar, rótulos de gráfico em dp. |
+| 1.5.0 | Redesign visual: tema escuro padrão, medidor de progresso, timeline do dia. |
+| 1.6.x | Sessões de tempo (`M004_SessaoTempo`), widget/notificação do cronômetro no Android. |
+| 1.7.0 | **Versão Windows** (WinUI 3, `.exe` autocontido + instalador) e **compartilhar histórico** celular ↔ PC por arquivo `.dayflow` (mesclagem com IDs estáveis, LWW e lápides). |
 
 ### Limitações conhecidas
 
@@ -217,6 +222,28 @@ scripts/verificar-offline.sh caminho/para/app.apk
 ```
 
 O script falha se encontrar permissão de rede, telemetria ou alarme exato, backup habilitado ou SDKs como Firebase, App Center, Sentry, Play Services ou OkHttp. Fica como verificação manual no aparelho: em Configurações, Apps, Dayflow, Permissões, não deve aparecer "Rede", e todas as telas devem funcionar em modo avião.
+
+## Versão Windows (PC)
+
+Mesmo projeto MAUI, alvo `net10.0-windows10.0.19041.0` (WinUI 3, Windows 10 1809+ x64), adicionado **só quando o build roda no Windows** (build Linux/Android não muda).
+
+- `.exe` não empacotado e autocontido (`WindowsPackageType=None`, `SelfContained`, `WindowsAppSDKSelfContained`): não precisa instalar .NET nem Windows App SDK.
+- Janela inicial 1280×820 (layout de tablet deitado), redimensionável até 420×560.
+- Exportações (PDF, PNG, CSV, texto, log, histórico) vão para `Documentos\Dayflow` e o Explorer abre com o arquivo selecionado.
+- Lembretes de hora em hora e widget do cronômetro são só Android.
+
+**Download:** aba [Releases](../../releases) traz `dayflow-<versão>-windows-x64.zip` (portátil) e `dayflow-<versão>-windows-x64-setup.exe` (instalador por usuário, sem admin). Gerados pelo workflow `.github/workflows/windows.yml` a cada tag `v*` ou manualmente em Actions → *Dayflow Windows*.
+
+Build local (PowerShell 7+, .NET SDK 10):
+
+```powershell
+dotnet workload install maui-windows
+pwsh scripts/build-windows.ps1   # Inno Setup 6 opcional gera o instalador
+```
+
+### Compartilhar histórico (celular ↔ PC)
+
+Ajustes → **Compartilhar histórico** → *Exportar histórico* gera `dayflow-historico-AAAAMMDD-HHMM.dayflow` (JSON). Leve o arquivo ao outro aparelho e use *Importar histórico*. Funciona nos dois sentidos e pode ser repetido. Arquivo em vez de rede para manter o APK sem a permissão `INTERNET`. Detalhes da mesclagem em `src/Dayflow.Core/Sincronizacao` (migração `M005_Sincronizacao`).
 
 ## Decisões e Desafios
 

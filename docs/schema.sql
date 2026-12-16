@@ -105,3 +105,18 @@ CREATE TABLE HorarioDia (
     CHECK (InicioMin + DuracaoMin <= 1440)
 ) WITHOUT ROWID;
 CREATE INDEX IX_HorarioDia_Data_Inicio ON HorarioDia (Data, InicioMin);
+
+-- ── M005 (user_version 5): compartilhar histórico entre aparelhos ─────────────
+-- Fonte da verdade: src/Dayflow.Core/Data/Migracoes/M005_Sincronizacao.cs (inclui as triggers).
+ALTER TABLE Projeto ADD COLUMN Uid TEXT NULL;               -- UNIQUE; preenchido por trigger
+ALTER TABLE Projeto ADD COLUMN AtualizadoEm INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE Rotina  ADD COLUMN Uid TEXT NULL;
+ALTER TABLE Tarefa  ADD COLUMN Uid TEXT NULL;
+CREATE TABLE SincExclusao (Uid TEXT PRIMARY KEY, Tipo INTEGER NOT NULL, ExcluidoEm INTEGER NOT NULL) WITHOUT ROWID;
+CREATE TABLE SincRegistro (
+    TarefaId INTEGER NOT NULL REFERENCES Tarefa (Id) ON DELETE CASCADE,
+    Data INTEGER NOT NULL, Dispositivo TEXT NOT NULL,
+    Segundos INTEGER NOT NULL CHECK (Segundos BETWEEN 0 AND 86400), AtualizadoEm INTEGER NOT NULL,
+    PRIMARY KEY (TarefaId, Data, Dispositivo)
+) WITHOUT ROWID;
+CREATE TABLE SincConfig (Chave TEXT PRIMARY KEY, Valor TEXT NOT NULL) WITHOUT ROWID;  -- 'dispositivo'

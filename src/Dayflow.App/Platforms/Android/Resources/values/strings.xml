@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_cronometro_desc">Atividade em andamento e tempo decorrido, com play/pausa.</string>
+</resources>

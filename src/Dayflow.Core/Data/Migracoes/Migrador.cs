@@ -15,6 +15,8 @@ internal sealed class Migrador(ILogger<Migrador> log)
         M001_Inicial.Criar(),
         M002_RelatorioConclusao.Criar(),
         M003_HorarioDia.Criar(),
+        M004_SessaoTempo.Criar(),
+        M005_Sincronizacao.Criar(),
     ];
 
     public static int VersaoAtual => Todas[^1].Versao;

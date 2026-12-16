@@ -135,7 +135,7 @@ public sealed class LembreteReceiver : BroadcastReceiver
 
         var b = new NotificationCompat.Builder(ctx, Canal)
             .SetSmallIcon(icone != 0 ? icone : global::Android.Resource.Drawable.IcDialogInfo)
-            .SetColor(unchecked((int)0xFFF26A1B))
+            .SetColor(unchecked((int)0xFFFFA600))
             .SetContentTitle(c.Titulo)
             .SetContentText(c.Texto)
             .SetStyle(new NotificationCompat.BigTextStyle().BigText(c.Texto))
@@ -177,5 +177,7 @@ public sealed class ReagendarReceiver : BroadcastReceiver
         TimeZoneInfo.ClearCachedData();
         AgendadorLembretesAndroid.Agendar(context, sp.GetRequiredService<IConfiguracoes>().Lembretes,
             sp.GetService<ILogger<ReagendarReceiver>>());
+        // Após reboot/atualização: recoloca notificação e widget do cronômetro se ele estava rodando.
+        _ = sp.GetRequiredService<PresencaCronometro>().AtualizarAsync();
     }
 }

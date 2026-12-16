@@ -22,7 +22,7 @@ public sealed class GraficoConcluidas : SKCanvasView
         set => SetValue(DadosProperty, value);
     }
 
-    private static readonly SKColor Laranja = SKColor.Parse("#F26A1B");
+    private static readonly SKColor Laranja = SKColor.Parse("#FFA600");
 
     protected override void OnPaintSurface(SKPaintSurfaceEventArgs e)
     {

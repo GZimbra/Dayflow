@@ -60,16 +60,59 @@ public sealed partial class ItemTarefaVm : ObservableObject
         : "";
     public double Opacidade => Aberta ? 1 : 0.55;
 
-    [ObservableProperty] private bool _rodando;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IconePilula))]
+    private bool _rodando;
+
+    /// <summary>Ícone da pílula da timeline: estado primeiro (rodando/concluída), depois tipo.
+    /// Variante escura quando a cor do projeto é clara (contraste).</summary>
+    public string IconePilula
+    {
+        get
+        {
+            var nome = Rodando ? "ic_relogio" : Concluida ? "ic_check" : Cancelada ? "ic_fechar"
+                : EhRotina ? "ic_rotina" : MultiDia ? "ic_multi_dia" : TemHorario ? "ic_relogio" : "ic_agenda";
+            return CorClara ? $"{nome}_preto.png" : $"{nome}.png";
+        }
+    }
+
+    private bool CorClara
+    {
+        get
+        {
+            var c = CorProjeto;
+            return 0.2126 * c.Red + 0.7152 * c.Green + 0.0722 * c.Blue > 0.55;
+        }
+    }
+}
+
+/// <summary>
+/// Trecho em que o cronômetro rodou, recortado para UMA hora da grade: a hora fica "preenchida"
+/// na proporção dos minutos usados (barra) com a atividade e a faixa real.
+/// </summary>
+public sealed class BlocoRealizadoVm(string titulo, Color cor, int iniHora, int fimHora, int iniSessao, int fimSessao, bool ativo)
+{
+    public string Titulo { get; } = titulo;
+    public Color Cor { get; } = cor;
+    public bool Ativo { get; } = ativo;
+    public string Faixa => $"{ServicoHorarios.Formatar(iniSessao)}–{(Ativo ? "agora" : ServicoHorarios.Formatar(fimSessao))}";
+    public string Duracao => Fmt.Duracao(Math.Max(1, fimSessao - iniSessao));
+    public string Texto => $"{Faixa} · {Duracao}";
+    // Barra de preenchimento dentro da hora: [vazio antes | usado | vazio depois] em proporção de minutos.
+    public GridLength Antes => new(Math.Max(0.0001, iniHora % 60 / 60.0), GridUnitType.Star);
+    public GridLength Usado => new(Math.Max(0.0001, (fimHora - iniHora) / 60.0), GridUnitType.Star);
+    public GridLength Depois => new(Math.Max(0.0001, (60 - (fimHora - (iniHora / 60 * 60))) / 60.0), GridUnitType.Star);
 }
 
 /// <summary>Uma linha da visão hora a hora.</summary>
-public sealed class HoraVm(int hora, IReadOnlyList<ItemTarefaVm> itens, bool agora, bool passada)
+public sealed class HoraVm(int hora, IReadOnlyList<ItemTarefaVm> itens, bool agora, bool passada, IReadOnlyList<BlocoRealizadoVm>? realizados = null)
 {
     public int Hora { get; } = hora;
     public string Rotulo => $"{Hora:00}:00";
     public IReadOnlyList<ItemTarefaVm> Itens { get; } = itens;
-    public bool Vazia => Itens.Count == 0;
+    public IReadOnlyList<BlocoRealizadoVm> Realizados { get; } = realizados ?? [];
+    public bool TemRealizado => Realizados.Count > 0;
+    public bool Vazia => Itens.Count == 0 && Realizados.Count == 0;
     public bool Agora { get; } = agora;
     public double Opacidade => passada ? 0.6 : 1;
 }
@@ -177,6 +220,18 @@ public sealed partial class AgendaViewModel : VmBase, IRecipient<DadosAlterados>
     [ObservableProperty] private int _resumoConcluidas;
     [ObservableProperty] private bool _listaVazia;
 
+    /// <summary>Progresso do dia para o medidor: concluídas ÷ (concluídas + abertas). Canceladas fora.</summary>
+    public double ProgressoDia => ResumoConcluidas + ResumoAbertas == 0 ? 0 : (double)ResumoConcluidas / (ResumoConcluidas + ResumoAbertas);
+    public string ProgressoTexto => ResumoConcluidas + ResumoAbertas == 0 ? "—" : $"{ProgressoDia * 100:0}%";
+    public string Saudacao
+    {
+        get
+        {
+            var h = TimeZoneInfo.ConvertTimeFromUtc(_relogio.AgoraUtc, _relogio.Fuso).Hour;
+            return h < 5 ? "Boa noite" : h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
+        }
+    }
+
     public string TituloMes => Fmt.MesAno(MesAtual);
     public string TituloDia => Fmt.DiaExtenso(DiaSelecionado);
     public string SemanaDia => DiaSelecionado == _relogio.Hoje ? $"Hoje · {Fmt.DiaSemana(DiaSelecionado)}" : Fmt.DiaSemana(DiaSelecionado);
@@ -250,11 +305,14 @@ public sealed partial class AgendaViewModel : VmBase, IRecipient<DadosAlterados>
         var dia = DiaSelecionado;
         var itens = await _tarefas.DoDiaAsync(dia);
         var previstas = await _rotinas.PrevistasAsync(dia);
+        var sessoes = await _horarios.SessoesDoDiaAsync(dia);
         if (!EhAtual(g, "dia")) return;
         // Nada mudou no dia (ex.: só o cronômetro pausou): não recria os cartões, evita re-layout da lista inteira.
         var chave = string.Join('|', itens.Select(i => (i.Tarefa.Id, i.Tarefa.Status, i.Tarefa.AtualizadoEm.Ticks, i.ProjetoNome,
             i.ProjetoCor, i.MinutosNoDia, i.Atrasada, i.InicioPlanejadoMin, i.DuracaoPlanejadaMin)))
-            + "#" + dia.DayNumber + "#" + string.Join('|', previstas.Select(r => r.Titulo));
+            + "#" + dia.DayNumber + "#" + string.Join('|', previstas.Select(r => r.Titulo))
+            + "#" + string.Join('|', sessoes.Select(x => (x.TarefaId, x.InicioMin, x.FimMin)));
+        _sessoes = sessoes;
         var mudou = chave != _chaveDia;
         _chaveDia = chave;
         if (mudou)
@@ -270,6 +328,9 @@ public sealed partial class AgendaViewModel : VmBase, IRecipient<DadosAlterados>
         ResumoTempo = Fmt.Duracao(itens.Sum(i => i.MinutosNoDia));
         ResumoAbertas = itens.Count(i => i.Tarefa.EstaAberta);
         ResumoConcluidas = itens.Count(i => i.Tarefa.Status == StatusTarefa.Concluida && i.Tarefa.DataConclusao == dia);
+        OnPropertyChanged(nameof(ProgressoDia));
+        OnPropertyChanged(nameof(ProgressoTexto));
+        OnPropertyChanged(nameof(Saudacao));
         ListaVazia = Tarefas.Count == 0 && RotinasPrevistas.Count == 0;
         OnPropertyChanged(nameof(SemHorarioResumo));
     }
@@ -293,6 +354,8 @@ public sealed partial class AgendaViewModel : VmBase, IRecipient<DadosAlterados>
             CronometroTempo = "00:00:00";
         }
         foreach (var t in Tarefas) t.Rodando = t.Id == _estado?.TarefaId;
+        _horasSujas = true;
+        if (ModoHora) MontarHorasSeNecessario();
         Tique();
     }
 
@@ -314,6 +377,14 @@ public sealed partial class AgendaViewModel : VmBase, IRecipient<DadosAlterados>
         {
             var dec = _relogio.AgoraUtc - _estado.InicioUtc;
             CronometroTempo = Fmt.Relogio(dec < TimeSpan.Zero ? TimeSpan.Zero : dec);
+            // A cada minuto, a grade "Por hora" estende o bloco da atividade em andamento.
+            var minuto = (int)(_relogio.AgoraUtc.Ticks / TimeSpan.TicksPerMinute % 1440);
+            if (minuto != _minutoVisto)
+            {
+                _minutoVisto = minuto;
+                _horasSujas = true;
+                if (ModoHora) MontarHorasSeNecessario();
+            }
         }
         if (_relogio.Hoje != _hojeVisto)
         {
@@ -356,10 +427,46 @@ public sealed partial class AgendaViewModel : VmBase, IRecipient<DadosAlterados>
         var agora = TimeZoneInfo.ConvertTimeFromUtc(_relogio.AgoraUtc, _relogio.Fuso);
         var ehHoje = DiaSelecionado == _relogio.Hoje;
         var porHora = Tarefas.Where(t => t.TemHorario).ToLookup(t => t.InicioMin / 60);
+        var realizados = BlocosRealizados(agora, ehHoje);
         Substituir(Horas, Enumerable.Range(0, 24).Select(h => new HoraVm(h,
             porHora[h].OrderBy(t => t.InicioMin).ToList(),
             ehHoje && agora.Hour == h,
-            DiaSelecionado < _relogio.Hoje || (ehHoje && h < agora.Hour))));
+            DiaSelecionado < _relogio.Hoje || (ehHoje && h < agora.Hour),
+            realizados[h].ToList())));
+    }
+
+    private IReadOnlyList<SessaoTempo> _sessoes = [];
+    private int _minutoVisto = -1;
+
+    /// <summary>
+    /// Sessões gravadas do dia + a sessão do cronômetro em andamento (início até agora), recortadas por hora.
+    /// Assim a grade "Por hora" vai sendo preenchida com a atividade enquanto o cronômetro roda.
+    /// </summary>
+    private ILookup<int, BlocoRealizadoVm> BlocosRealizados(DateTime agoraLocal, bool ehHoje)
+    {
+        var lista = new List<(int TarefaId, int Ini, int Fim, bool Ativo)>();
+        lista.AddRange(_sessoes.Select(x => (x.TarefaId, x.InicioMin, x.FimMin, false)));
+        if (ehHoje && _estado is not null)
+        {
+            var iniLocal = TimeZoneInfo.ConvertTimeFromUtc(_estado.InicioUtc, _relogio.Fuso);
+            var ini = DateOnly.FromDateTime(iniLocal) < DiaSelecionado ? 0 : iniLocal.Hour * 60 + iniLocal.Minute;
+            var fim = Math.Max(ini + 1, agoraLocal.Hour * 60 + agoraLocal.Minute + 1);
+            lista.Add((_estado.TarefaId, ini, Math.Min(1440, fim), true));
+        }
+        var tarefas = Tarefas.ToDictionary(t => t.Id);
+        var blocos = new List<(int Hora, BlocoRealizadoVm Bloco)>();
+        foreach (var (id, ini, fim, ativo) in lista)
+        {
+            var t = tarefas.GetValueOrDefault(id);
+            var titulo = t?.Titulo ?? (ativo ? CronometroTarefa : "Tarefa");
+            var cor = t?.CorProjeto ?? Fmt.Cor(null);
+            for (var h = ini / 60; h * 60 < fim && h < 24; h++)
+            {
+                int a = Math.Max(ini, h * 60), b = Math.Min(fim, h * 60 + 60);
+                if (b > a) blocos.Add((h, new BlocoRealizadoVm(titulo, cor, a, b, ini, fim, ativo)));
+            }
+        }
+        return blocos.ToLookup(x => x.Hora, x => x.Bloco);
     }
 
     public string SemHorarioResumo => Tarefas.Count(t => t.Aberta && !t.TemHorario) is var n and > 0

@@ -20,6 +20,7 @@ public sealed class Ambiente : IAsyncDisposable
     public ServicoLembretes Lembretes { get; private set; } = null!;
     public ServicoConclusoes Conclusoes { get; private set; } = null!;
     public ServicoHorarios Horarios { get; private set; } = null!;
+    public Dayflow.Core.Sincronizacao.ServicoSincronizacao Sinc { get; private set; } = null!;
     private readonly string _arquivo;
 
     public Ambiente(string fuso = "America/Sao_Paulo", DateTimeOffset? agora = null)
@@ -43,6 +44,7 @@ public sealed class Ambiente : IAsyncDisposable
         Lembretes = new ServicoLembretes(Tarefas, Cronometro, Relogio);
         Conclusoes = new ServicoConclusoes(b, Relogio, NullLogger<ServicoConclusoes>.Instance);
         Horarios = new ServicoHorarios(b, NullLogger<ServicoHorarios>.Instance);
+        Sinc = new Dayflow.Core.Sincronizacao.ServicoSincronizacao(b, Relogio, NullLogger<Dayflow.Core.Sincronizacao.ServicoSincronizacao>.Instance);
         return b;
     }
 

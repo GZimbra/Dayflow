@@ -13,7 +13,7 @@
             <Image Source="marca_dayflow.png" WidthRequest="40" HeightRequest="40" />
             <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="0" IsVisible="{DynamicResource TrilhoComRotulos}">
                 <Label Text="Dayflow" FontFamily="ManropeBold" FontSize="20" TextColor="{StaticResource BaseBranco}" />
-                <Label Text="rotina de trabalho" FontSize="12" TextColor="#9A9A9A" />
+                <Label Text="rotina de trabalho" FontSize="12" TextColor="{StaticResource TextoSuaveEscuro}" />
             </VerticalStackLayout>
         </Grid>
     </Shell.FlyoutHeader>
@@ -31,21 +31,25 @@
                             </VisualState>
                             <VisualState x:Name="Selected">
                                 <VisualState.Setters>
-                                    <Setter Property="BackgroundColor" Value="{StaticResource BaseLaranja}" />
+                                    <Setter Property="BackgroundColor" Value="{StaticResource TrilhoSelecao}" />
+                                    <Setter TargetName="RotuloItem" Property="Label.TextColor" Value="{StaticResource BaseLaranja}" />
+                                    <Setter TargetName="MarcaItem" Property="BoxView.IsVisible" Value="True" />
                                 </VisualState.Setters>
                             </VisualState>
                         </VisualStateGroup>
                     </VisualStateGroupList>
                 </VisualStateManager.VisualStateGroups>
+                <BoxView x:Name="MarcaItem" WidthRequest="3" HeightRequest="22" CornerRadius="2" Color="{StaticResource BaseLaranja}"
+                         HorizontalOptions="Start" VerticalOptions="Center" IsVisible="False" />
                 <Image Source="{Binding Icon}" WidthRequest="22" HeightRequest="22" HorizontalOptions="Center" />
-                <Label Grid.Column="1" Text="{Binding Title}" FontFamily="ManropeSemiBold" FontSize="15"
+                <Label x:Name="RotuloItem" Grid.Column="1" Text="{Binding Title}" FontFamily="ManropeSemiBold" FontSize="15"
                        TextColor="{StaticResource BaseBranco}" VerticalOptions="Center" IsVisible="{DynamicResource TrilhoComRotulos}" />
             </Grid>
         </DataTemplate>
     </Shell.ItemTemplate>
 
     <Shell.FlyoutFooter>
-        <Label Text="100% offline · sem rede" Margin="24,16,24,24" FontSize="11.5" TextColor="#7A7A7A" IsVisible="{DynamicResource TrilhoComRotulos}" />
+        <Label Text="100% offline · sem rede" Margin="24,16,24,24" FontSize="11.5" TextColor="#6E6B66" IsVisible="{DynamicResource TrilhoComRotulos}" />
     </Shell.FlyoutFooter>
 
     <FlyoutItem Title="Agenda" Icon="ic_agenda.png" Route="agenda">

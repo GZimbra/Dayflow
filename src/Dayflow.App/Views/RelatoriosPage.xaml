@@ -3,61 +3,95 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:Dayflow.App.ViewModels"
              xmlns:v="clr-namespace:Dayflow.App.Views"
+             xmlns:c="clr-namespace:Dayflow.App.Controles"
              x:Class="Dayflow.App.Views.RelatoriosPage"
              x:DataType="vm:RelatoriosViewModel"
              Title="Relatórios">
     <ScrollView SafeAreaEdges="Container">
         <VerticalStackLayout Padding="{OnIdiom Phone='16,16,16,28', Default='20,20,20,32'}" Spacing="18" MaximumWidthRequest="1200">
-            <!-- Cabeçalho -->
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                <VerticalStackLayout Spacing="2">
-                    <Label Text="o que foi feito" Style="{StaticResource Sobrelinha}" />
-                    <Label Text="Relatórios" Style="{StaticResource Display}" />
-                    <Label Text="{Binding PeriodoTexto}" Style="{StaticResource Legenda}" />
-                </VerticalStackLayout>
-                <Button Grid.Column="1" Text="Exportar" ImageSource="ic_compartilhar.png" VerticalOptions="End"
+            <!-- Faixa do relatório (estilo documento): período + base de comparação -->
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="{OnIdiom Phone='-16,0,0,0', Default='-20,0,0,0'}">
+                <Border StrokeThickness="0" StrokeShape="RoundRectangle 0,30,0,30" Padding="{OnIdiom Phone='16,12,20,12', Default='20,14,28,14'}"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource BasePreto}, Dark={StaticResource SuperficieAltaEscuro}}" HorizontalOptions="Start">
+                    <Label LineBreakMode="WordWrap" FontSize="13">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="Período do relatório  |  " FontFamily="ManropeBold" TextColor="{StaticResource BaseLaranja}" />
+                                <Span Text="{Binding Periodo.Rotulo}" FontFamily="ManropeBold" TextColor="{StaticResource TextoEscuro}" />
+                                <Span Text="  " />
+                                <Span Text="{Binding ComparacaoTexto, StringFormat='({0})'}" FontFamily="ManropeRegular" FontAttributes="Italic" TextColor="{StaticResource TextoSuaveEscuro}" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                </Border>
+                <Button Grid.Column="1" Text="Exportar" ImageSource="ic_compartilhar_preto.png" VerticalOptions="Center"
                         Command="{Binding ExportarCommand}" />
             </Grid>
 
-            <v:SeletorPeriodoView BindingContext="{Binding Periodo}" />
-
-            <!-- KPIs -->
-            <Grid x:Name="Kpis" ColumnDefinitions="*,*,*,*" ColumnSpacing="12" RowSpacing="12">
-                <Border Style="{StaticResource Cartao}" BackgroundColor="{StaticResource BasePreto}" Stroke="{StaticResource BasePreto}">
-                    <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="2">
-                        <BoxView HeightRequest="3" WidthRequest="28" Color="{StaticResource BaseLaranja}" HorizontalOptions="Start" Margin="0,0,0,8" />
-                        <Label Grid.Row="1" Text="tempo registrado" Style="{StaticResource Sobrelinha}" TextColor="#A3A3A3" />
-                        <VerticalStackLayout Grid.Row="2">
-                            <Label Text="{Binding TempoTotal}" Style="{StaticResource Display}" TextColor="{StaticResource BaseLaranja}" />
-                            <Label Text="{Binding MediaDia}" FontSize="12.5" TextColor="#A3A3A3" />
-                        </VerticalStackLayout>
-                    </Grid>
-                </Border>
-                <Border Grid.Column="1" Style="{StaticResource Cartao}">
-                    <VerticalStackLayout Spacing="2">
-                        <BoxView HeightRequest="3" WidthRequest="28" Color="{StaticResource BaseLaranja}" HorizontalOptions="Start" Margin="0,0,0,8" />
-                        <Label Text="concluídas" Style="{StaticResource Sobrelinha}" />
-                        <Label Text="{Binding QtdConcluidas}" Style="{StaticResource Display}" TextColor="{StaticResource BaseLaranja}" />
-                        <Label Text="tarefas finalizadas" Style="{StaticResource Legenda}" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="Relatório de atividades" Style="{StaticResource Display}" />
+                    <Label Text="{Binding PeriodoTexto}" Style="{StaticResource Legenda}" />
+                </VerticalStackLayout>
+                <HorizontalStackLayout Grid.Column="1" Spacing="8" VerticalOptions="Center">
+                    <Image Source="marca_dayflow.png" WidthRequest="34" HeightRequest="34" />
+                    <VerticalStackLayout Spacing="-3" VerticalOptions="Center">
+                        <Label Text="DAYFLOW" FontFamily="ManropeBold" FontSize="13" CharacterSpacing="1" />
+                        <Label Text="ROTINA" FontFamily="ManropeBold" FontSize="13" CharacterSpacing="1" TextColor="{AppThemeBinding Light={StaticResource LaranjaTexto}, Dark={StaticResource BaseLaranja}}" />
                     </VerticalStackLayout>
-                </Border>
-                <Border Grid.Column="2" Style="{StaticResource Cartao}">
-                    <VerticalStackLayout Spacing="2">
-                        <BoxView HeightRequest="3" WidthRequest="28" Color="{AppThemeBinding Light={StaticResource BasePreto}, Dark={StaticResource BaseBranco}}" HorizontalOptions="Start" Margin="0,0,0,8" />
-                        <Label Text="em aberto" Style="{StaticResource Sobrelinha}" />
-                        <Label Text="{Binding QtdEmAberto}" Style="{StaticResource Display}" />
-                        <Label Text="{Binding QtdCanceladas, StringFormat='{0} cancelada(s)'}" Style="{StaticResource Legenda}" />
-                    </VerticalStackLayout>
-                </Border>
-                <Border Grid.Column="3" Style="{StaticResource Cartao}">
-                    <VerticalStackLayout Spacing="2">
-                        <BoxView HeightRequest="3" WidthRequest="28" Color="{AppThemeBinding Light={StaticResource BasePreto}, Dark={StaticResource BaseBranco}}" HorizontalOptions="Start" Margin="0,0,0,8" />
-                        <Label Text="taxa de conclusão" Style="{StaticResource Sobrelinha}" />
-                        <Label Text="{Binding Taxa}" Style="{StaticResource Display}" />
-                        <Label Text="canceladas fora da conta" Style="{StaticResource Legenda}" />
-                    </VerticalStackLayout>
-                </Border>
+                </HorizontalStackLayout>
             </Grid>
+
+            <!-- Filtro de faixa de tempo -->
+            <Border Style="{StaticResource Cartao}" Padding="16,12,16,4">
+                <v:SeletorPeriodoView BindingContext="{Binding Periodo}" />
+            </Border>
+
+            <!-- KPIs com régua acima/abaixo e variação contra o período anterior -->
+            <Grid x:Name="Kpis" ColumnDefinitions="*,*,*,*" ColumnSpacing="14" RowSpacing="8">
+                <Grid Grid.Column="0" RowDefinitions="Auto,Auto,Auto,Auto,Auto" Padding="0,0,14,0">
+                    <BoxView Style="{StaticResource Divisor}" HeightRequest="1.5" />
+                    <Label Grid.Row="1" Text="Tempo registrado" Style="{StaticResource Legenda}" FontSize="13" Margin="0,12,0,4" />
+                    <Label Grid.Row="2" Text="{Binding TempoTotal}" FontFamily="ManropeBold" FontSize="{DynamicResource TamDisplay}" CharacterSpacing="-0.5" TextColor="{AppThemeBinding Light={StaticResource LaranjaTexto}, Dark={StaticResource BaseLaranja}}" />
+                    <HorizontalStackLayout Grid.Row="3" Spacing="4" Margin="0,0,0,12">
+                        <Label Text="{Binding VarTempo.Seta}" FontSize="11" TextColor="{Binding VarTempo.Cor}" VerticalOptions="Center" />
+                        <Label Text="{Binding VarTempo.Texto}" FontFamily="ManropeBold" FontSize="13" TextColor="{Binding VarTempo.Cor}" />
+                    </HorizontalStackLayout>
+                    <BoxView Grid.Row="4" Style="{StaticResource Divisor}" HeightRequest="1.5" />
+                </Grid>
+                <Grid Grid.Column="1" RowDefinitions="Auto,Auto,Auto,Auto,Auto" Padding="0,0,14,0">
+                    <BoxView Style="{StaticResource Divisor}" HeightRequest="1.5" />
+                    <Label Grid.Row="1" Text="Concluídas" Style="{StaticResource Legenda}" FontSize="13" Margin="0,12,0,4" />
+                    <Label Grid.Row="2" Text="{Binding QtdConcluidas}" FontFamily="ManropeBold" FontSize="{DynamicResource TamDisplay}" CharacterSpacing="-0.5" />
+                    <HorizontalStackLayout Grid.Row="3" Spacing="4" Margin="0,0,0,12">
+                        <Label Text="{Binding VarConcluidas.Seta}" FontSize="11" TextColor="{Binding VarConcluidas.Cor}" VerticalOptions="Center" />
+                        <Label Text="{Binding VarConcluidas.Texto}" FontFamily="ManropeBold" FontSize="13" TextColor="{Binding VarConcluidas.Cor}" />
+                    </HorizontalStackLayout>
+                    <BoxView Grid.Row="4" Style="{StaticResource Divisor}" HeightRequest="1.5" />
+                </Grid>
+                <Grid Grid.Column="2" RowDefinitions="Auto,Auto,Auto,Auto,Auto" Padding="0,0,14,0">
+                    <BoxView Style="{StaticResource Divisor}" HeightRequest="1.5" />
+                    <Label Grid.Row="1" Text="Em aberto" Style="{StaticResource Legenda}" FontSize="13" Margin="0,12,0,4" />
+                    <Label Grid.Row="2" Text="{Binding QtdEmAberto}" FontFamily="ManropeBold" FontSize="{DynamicResource TamDisplay}" CharacterSpacing="-0.5" />
+                    <HorizontalStackLayout Grid.Row="3" Spacing="4" Margin="0,0,0,12">
+                        <Label Text="{Binding VarEmAberto.Seta}" FontSize="11" TextColor="{Binding VarEmAberto.Cor}" VerticalOptions="Center" />
+                        <Label Text="{Binding VarEmAberto.Texto}" FontFamily="ManropeBold" FontSize="13" TextColor="{Binding VarEmAberto.Cor}" />
+                    </HorizontalStackLayout>
+                    <BoxView Grid.Row="4" Style="{StaticResource Divisor}" HeightRequest="1.5" />
+                </Grid>
+                <Grid Grid.Column="3" RowDefinitions="Auto,Auto,Auto,Auto,Auto" Padding="0,0,14,0">
+                    <BoxView Style="{StaticResource Divisor}" HeightRequest="1.5" />
+                    <Label Grid.Row="1" Text="Taxa de conclusão" Style="{StaticResource Legenda}" FontSize="13" Margin="0,12,0,4" />
+                    <Label Grid.Row="2" Text="{Binding Taxa}" FontFamily="ManropeBold" FontSize="{DynamicResource TamDisplay}" CharacterSpacing="-0.5" />
+                    <HorizontalStackLayout Grid.Row="3" Spacing="4" Margin="0,0,0,12">
+                        <Label Text="{Binding VarTaxa.Seta}" FontSize="11" TextColor="{Binding VarTaxa.Cor}" VerticalOptions="Center" />
+                        <Label Text="{Binding VarTaxa.Texto}" FontFamily="ManropeBold" FontSize="13" TextColor="{Binding VarTaxa.Cor}" />
+                    </HorizontalStackLayout>
+                    <BoxView Grid.Row="4" Style="{StaticResource Divisor}" HeightRequest="1.5" />
+                </Grid>
+            </Grid>
+
+            <Label Text="{Binding PerguntaSecao}" Style="{StaticResource Titulo}" Margin="0,6,0,0" />
 
             <!-- Projetos | Atividades -->
             <Grid x:Name="Listas" ColumnDefinitions="*,*" ColumnSpacing="12" RowSpacing="12">
@@ -96,6 +130,61 @@
                     </VerticalStackLayout>
                 </Border>
 
+                <!-- Participação por projeto: % grande na cor do projeto + variação (p.p.) -->
+                <Border Style="{StaticResource Cartao}" VerticalOptions="Start">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Participação por projeto" Style="{StaticResource Subtitulo}" />
+                        <Label Text="% do tempo registrado · variação contra o período anterior" Style="{StaticResource Legenda}" FontAttributes="Italic" Margin="0,0,0,8" />
+                        <Label Text="Sem tempo registrado no período." Style="{StaticResource Legenda}" IsVisible="{Binding SemTempo}" />
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Participacao}" Spacing="0">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:LinhaParticipacaoVm">
+                                    <VerticalStackLayout>
+                                        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12" Padding="0,10">
+                                            <Border WidthRequest="34" HeightRequest="34" StrokeThickness="0" StrokeShape="RoundRectangle 17"
+                                                    BackgroundColor="{Binding Cor}" VerticalOptions="Center">
+                                                <Label Text="{Binding Inicial}" FontFamily="ManropeBold" FontSize="15" TextColor="{StaticResource SobreLaranja}"
+                                                       HorizontalOptions="Center" VerticalOptions="Center" />
+                                            </Border>
+                                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="0">
+                                                <Label Text="{Binding Nome}" FontFamily="ManropeBold" FontSize="15" TextColor="{Binding Cor}" LineBreakMode="WordWrap" />
+                                                <Label Text="{Binding Tempo}" FontFamily="PlexMono" Style="{StaticResource Legenda}" FontSize="12" />
+                                            </VerticalStackLayout>
+                                            <Label Grid.Column="2" Text="{Binding Percentual}" FontFamily="ManropeRegular" FontSize="32" TextColor="{Binding Cor}" VerticalOptions="Center" />
+                                            <VerticalStackLayout Grid.Column="3" VerticalOptions="Center" Spacing="0" WidthRequest="64">
+                                                <Label Text="{Binding Variacao.Texto}" FontSize="11" FontFamily="ManropeSemiBold" TextColor="{Binding Variacao.Cor}" HorizontalTextAlignment="Center" LineBreakMode="WordWrap" />
+                                                <Label Text="{Binding Variacao.Seta}" FontSize="14" TextColor="{Binding Variacao.Cor}" HorizontalTextAlignment="Center" />
+                                            </VerticalStackLayout>
+                                        </Grid>
+                                        <BoxView Style="{StaticResource Divisor}" />
+                                    </VerticalStackLayout>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Taxa de conclusão (medidor) + destaque -->
+                <Border Style="{StaticResource Cartao}" VerticalOptions="Start">
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Taxa de conclusão" Style="{StaticResource Subtitulo}" />
+                            <Grid HeightRequest="140" Margin="0,4,0,0">
+                                <c:Medidor Valor="{Binding TaxaValor}" Espessura="12" WidthRequest="170" HeightRequest="140" HorizontalOptions="Center" VerticalOptions="Start" />
+                                <Label Text="{Binding Taxa}" FontFamily="ManropeBold" FontSize="28" HorizontalTextAlignment="Center" VerticalOptions="Center" Margin="0,8,0,0" />
+                            </Grid>
+                            <Label Text="canceladas fora da conta" Style="{StaticResource Legenda}" FontSize="11.5" HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                        <Border Grid.Column="1" Style="{StaticResource CartaoDestaque}" VerticalOptions="Fill" Padding="16">
+                            <VerticalStackLayout VerticalOptions="Center" Spacing="6">
+                                <Label Text="Projeto em destaque" FontFamily="ManropeBold" FontSize="18" TextColor="{StaticResource SobreLaranja}" LineBreakMode="WordWrap" />
+                                <Label Text="{Binding ProjetoLider}" FontFamily="ManropeBold" FontSize="15" TextColor="{StaticResource SobreLaranja}" LineBreakMode="WordWrap" />
+                                <Label Text="maior fatia do tempo no período" FontSize="12" TextColor="{StaticResource SobreLaranjaSuave}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+                </Border>
+
                 <Border Grid.Column="1" Style="{StaticResource Cartao}" VerticalOptions="Start">
                     <VerticalStackLayout Spacing="14">
                         <Label Text="Atividades" Style="{StaticResource Subtitulo}" />
@@ -104,21 +193,21 @@
                                     Command="{Binding MudarAbaCommand}" CommandParameter="concluidas">
                                 <Button.Triggers><DataTrigger TargetType="Button" Binding="{Binding AbaConcluidas}" Value="True">
                                     <Setter Property="BackgroundColor" Value="{StaticResource BaseLaranja}" /><Setter Property="BorderColor" Value="{StaticResource BaseLaranja}" />
-                                    <Setter Property="TextColor" Value="{StaticResource BaseBranco}" />
+                                    <Setter Property="TextColor" Value="{StaticResource SobreLaranja}" />
                                 </DataTrigger></Button.Triggers>
                             </Button>
                             <Button Text="{Binding QtdEmAberto, StringFormat='Em aberto · {0}'}" Style="{StaticResource Chip}" Margin="0,0,8,8"
                                     Command="{Binding MudarAbaCommand}" CommandParameter="aberto">
                                 <Button.Triggers><DataTrigger TargetType="Button" Binding="{Binding AbaEmAberto}" Value="True">
-                                    <Setter Property="BackgroundColor" Value="{StaticResource BasePreto}" /><Setter Property="BorderColor" Value="{StaticResource BasePreto}" />
-                                    <Setter Property="TextColor" Value="{StaticResource BaseBranco}" />
+                                    <Setter Property="BackgroundColor" Value="{StaticResource BaseLaranja}" /><Setter Property="BorderColor" Value="{StaticResource BaseLaranja}" />
+                                    <Setter Property="TextColor" Value="{StaticResource SobreLaranja}" />
                                 </DataTrigger></Button.Triggers>
                             </Button>
                             <Button Text="{Binding QtdCanceladas, StringFormat='Canceladas · {0}'}" Style="{StaticResource Chip}" Margin="0,0,8,8"
                                     Command="{Binding MudarAbaCommand}" CommandParameter="canceladas">
                                 <Button.Triggers><DataTrigger TargetType="Button" Binding="{Binding AbaCanceladas}" Value="True">
-                                    <Setter Property="BackgroundColor" Value="{StaticResource BasePreto}" /><Setter Property="BorderColor" Value="{StaticResource BasePreto}" />
-                                    <Setter Property="TextColor" Value="{StaticResource BaseBranco}" />
+                                    <Setter Property="BackgroundColor" Value="{StaticResource BaseLaranja}" /><Setter Property="BorderColor" Value="{StaticResource BaseLaranja}" />
+                                    <Setter Property="TextColor" Value="{StaticResource SobreLaranja}" />
                                 </DataTrigger></Button.Triggers>
                             </Button>
                         </FlexLayout>
@@ -151,6 +240,27 @@
                 </Border>
             </Grid>
 
+            <!-- Rodapé do relatório: números de apoio, separados por régua vertical -->
+            <Grid ColumnDefinitions="*,Auto,*,Auto,*" ColumnSpacing="14" Padding="0,4">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="Média por dia" Style="{StaticResource Legenda}" FontSize="13" />
+                    <Label Text="{Binding MediaDia}" FontFamily="ManropeBold" FontSize="22" />
+                    <Label Text="{Binding VarMedia.Texto}" FontFamily="ManropeBold" FontSize="12" TextColor="{Binding VarMedia.Cor}" />
+                </VerticalStackLayout>
+                <BoxView Grid.Column="1" WidthRequest="1.5" Color="{AppThemeBinding Light={StaticResource Linha}, Dark={StaticResource LinhaEscuro}}" />
+                <VerticalStackLayout Grid.Column="2" Spacing="2">
+                    <Label Text="Dias com registro" Style="{StaticResource Legenda}" FontSize="13" />
+                    <Label Text="{Binding DiasComRegistro}" FontFamily="ManropeBold" FontSize="22" />
+                    <Label Text="{Binding DiasComRegistroDe}" Style="{StaticResource Legenda}" FontSize="12" />
+                </VerticalStackLayout>
+                <BoxView Grid.Column="3" WidthRequest="1.5" Color="{AppThemeBinding Light={StaticResource Linha}, Dark={StaticResource LinhaEscuro}}" />
+                <VerticalStackLayout Grid.Column="4" Spacing="2">
+                    <Label Text="Economia gerada" Style="{StaticResource Legenda}" FontSize="13" />
+                    <Label Text="{Binding EconomiaMensal}" FontFamily="ManropeBold" FontSize="22" TextColor="{AppThemeBinding Light={StaticResource LaranjaTexto}, Dark={StaticResource BaseLaranja}}" />
+                    <Label Text="recorrente por mês" Style="{StaticResource Legenda}" FontSize="12" />
+                </VerticalStackLayout>
+            </Grid>
+
             <!-- Economia gerada (relatórios de conclusão) -->
             <Border Style="{StaticResource Cartao}">
                 <VerticalStackLayout Spacing="16">
@@ -166,10 +276,10 @@
                                 Command="{Binding ExportarEconomiaCsvCommand}" />
                     </Grid>
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-                        <Border Style="{StaticResource Cartao}" BackgroundColor="{StaticResource BasePreto}" Stroke="{StaticResource BasePreto}">
+                        <Border Style="{StaticResource Cartao}" BackgroundColor="{StaticResource BaseLaranja}" Stroke="{StaticResource BaseLaranja}">
                             <VerticalStackLayout>
-                                <Label Text="recorrente por mês" Style="{StaticResource Sobrelinha}" TextColor="#A3A3A3" />
-                                <Label Text="{Binding EconomiaMensal}" Style="{StaticResource Display}" TextColor="{StaticResource BaseLaranja}" />
+                                <Label Text="recorrente por mês" Style="{StaticResource Sobrelinha}" TextColor="{StaticResource SobreLaranjaSuave}" />
+                                <Label Text="{Binding EconomiaMensal}" Style="{StaticResource Display}" TextColor="{StaticResource SobreLaranja}" />
                             </VerticalStackLayout>
                         </Border>
                         <Border Grid.Column="1" Style="{StaticResource Cartao}">
@@ -184,11 +294,11 @@
                     <!-- Tabela por projeto: tela larga. No celular em pé vira lista (abaixo), sem rolagem lateral. -->
                     <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never" IsVisible="{DynamicResource TelaLarga}">
                     <VerticalStackLayout x:Name="TabelaEconomia" Spacing="0">
-                        <Grid ColumnDefinitions="*,70,90,100" ColumnSpacing="8" Padding="12,8" BackgroundColor="{StaticResource BasePreto}">
-                            <Label Text="PROJETO" FontSize="10.5" FontFamily="ManropeSemiBold" TextColor="{StaticResource BaseBranco}" />
-                            <Label Grid.Column="1" Text="RELAT." FontSize="10.5" FontFamily="ManropeSemiBold" TextColor="{StaticResource BaseBranco}" HorizontalTextAlignment="End" />
-                            <Label Grid.Column="2" Text="PONTUAL" FontSize="10.5" FontFamily="ManropeSemiBold" TextColor="{StaticResource BaseBranco}" HorizontalTextAlignment="End" />
-                            <Label Grid.Column="3" Text="POR MÊS" FontSize="10.5" FontFamily="ManropeSemiBold" TextColor="{StaticResource BaseLaranja}" HorizontalTextAlignment="End" />
+                        <Grid ColumnDefinitions="*,70,90,100" ColumnSpacing="8" Padding="12,8" BackgroundColor="{StaticResource BaseLaranja}">
+                            <Label Text="PROJETO" FontSize="10.5" FontFamily="ManropeSemiBold" TextColor="{StaticResource SobreLaranja}" />
+                            <Label Grid.Column="1" Text="RELAT." FontSize="10.5" FontFamily="ManropeSemiBold" TextColor="{StaticResource SobreLaranja}" HorizontalTextAlignment="End" />
+                            <Label Grid.Column="2" Text="PONTUAL" FontSize="10.5" FontFamily="ManropeSemiBold" TextColor="{StaticResource SobreLaranja}" HorizontalTextAlignment="End" />
+                            <Label Grid.Column="3" Text="POR MÊS" FontSize="10.5" FontFamily="ManropeSemiBold" TextColor="{StaticResource SobreLaranja}" HorizontalTextAlignment="End" />
                         </Grid>
                         <VerticalStackLayout BindableLayout.ItemsSource="{Binding EconomiaPorProjeto}">
                             <BindableLayout.EmptyView>

@@ -95,7 +95,7 @@ public sealed class Configuracoes : IConfiguracoes
 
     public AppTheme Tema
     {
-        get => (AppTheme)_p.Get("tema", (int)AppTheme.Unspecified);
+        get => (AppTheme)_p.Get("tema", (int)AppTheme.Dark); // 1.5: escuro por padrão
         set => _p.Set("tema", (int)value);
     }
 
@@ -134,23 +134,52 @@ public interface IExportador
 {
     Task CompartilharAsync(string nomeArquivo, string conteudo, string mime, string titulo);
     Task CompartilharAsync(string nomeArquivo, byte[] conteudo, string mime, string titulo);
+    /// <summary>Android: menu de compartilhamento (retorna null). Windows: salva em Documentos\Dayflow e abre a pasta (retorna o caminho).</summary>
+    Task<string?> SalvarOuCompartilharAsync(string nomeArquivo, byte[] conteudo, string mime, string titulo);
 }
 
 public sealed class Exportador : IExportador
 {
     public async Task CompartilharAsync(string nomeArquivo, string conteudo, string mime, string titulo)
     {
+#if WINDOWS
+        await SalvarOuCompartilharAsync(nomeArquivo, new System.Text.UTF8Encoding(false).GetBytes(conteudo), mime, titulo);
+#else
         var caminho = Preparar(nomeArquivo); // não acumula cópias
         await File.WriteAllTextAsync(caminho, conteudo, new System.Text.UTF8Encoding(false));
         await Share.Default.RequestAsync(new ShareFileRequest { Title = titulo, File = new ShareFile(caminho, mime) });
+#endif
     }
 
     /// <summary>Binário (PNG). Mesmo fluxo: arquivo no cache privado + Intent de compartilhamento disparado pelo usuário.</summary>
     public async Task CompartilharAsync(string nomeArquivo, byte[] conteudo, string mime, string titulo)
     {
+#if WINDOWS
+        // Windows: "compartilhar" = salvar em Documentos\Dayflow e abrir o Explorer no arquivo.
+        await SalvarOuCompartilharAsync(nomeArquivo, conteudo, mime, titulo);
+#else
         var caminho = Preparar(nomeArquivo);
         await File.WriteAllBytesAsync(caminho, conteudo);
         await Share.Default.RequestAsync(new ShareFileRequest { Title = titulo, File = new ShareFile(caminho, mime) });
+#endif
+    }
+
+    public async Task<string?> SalvarOuCompartilharAsync(string nomeArquivo, byte[] conteudo, string mime, string titulo)
+    {
+#if WINDOWS
+        var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Dayflow");
+        Directory.CreateDirectory(dir);
+        var caminho = Path.Combine(dir, Path.GetFileName(nomeArquivo));
+        await File.WriteAllBytesAsync(caminho, conteudo);
+        // Explorer com o arquivo selecionado: dali o usuário arrasta para o e-mail, Drive, Quick Share, pen drive...
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", $"/select,\"{caminho}\"") { UseShellExecute = true });
+        return caminho;
+#else
+        var arquivo = Preparar(nomeArquivo);
+        await File.WriteAllBytesAsync(arquivo, conteudo);
+        await Share.Default.RequestAsync(new ShareFileRequest { Title = titulo, File = new ShareFile(arquivo, mime) });
+        return null;
+#endif
     }
 
     private static string Preparar(string nomeArquivo)

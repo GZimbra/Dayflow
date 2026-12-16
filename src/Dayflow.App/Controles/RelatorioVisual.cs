@@ -12,29 +12,33 @@ public static class RelatorioVisual
 {
     public const int Largura = 1240;
     private const float M = 64; // margem
-    private static readonly SKColor Laranja = SKColor.Parse("#F26A1B");
-    private static readonly SKColor LaranjaNevoa = SKColor.Parse("#FDE6D7");
-    private static readonly SKColor Preto = SKColor.Parse("#111111");
+    private static readonly SKColor Laranja = SKColor.Parse("#FFA600");
+    private static readonly SKColor LaranjaNevoa = SKColor.Parse("#FFF0D1");
+    private static readonly SKColor Preto = SKColor.Parse("#17171A");
     private static readonly SKColor Cinza = SKColor.Parse("#6B6B6B");
-    private static readonly SKColor CinzaClaro = SKColor.Parse("#F4F4F2");
-    private static readonly SKColor Linha = SKColor.Parse("#E5E5E2");
+    private static readonly SKColor CinzaClaro = SKColor.Parse("#E2DFD9");
+    private static readonly SKColor Linha = SKColor.Parse("#CFCBC3");
+    private static readonly SKColor Papel = SKColor.Parse("#EFEDE9");
+    private static readonly SKColor Faixa = SKColor.Parse("#3A3A3D");
+    private static readonly SKColor Verde = SKColor.Parse("#2E9E6A");
+    private static readonly SKColor Vermelho = SKColor.Parse("#D64541");
 
-    public static byte[] Png(Relatorio r, RelatorioEconomia? e, DateTime geradoEmLocal)
+    public static byte[] Png(Relatorio r, RelatorioEconomia? e, DateTime geradoEmLocal, Relatorio? anterior = null)
     {
-        var altura = (int)Math.Ceiling(Medir(r, e, geradoEmLocal));
+        var altura = (int)Math.Ceiling(Medir(r, e, geradoEmLocal, anterior));
         using var surface = SKSurface.Create(new SKImageInfo(Largura, altura, SKColorType.Rgba8888, SKAlphaType.Premul))
             ?? throw new InvalidOperationException("Falha ao criar superfície.");
-        surface.Canvas.Clear(SKColors.White);
-        Desenhar(surface.Canvas, r, e, geradoEmLocal);
+        surface.Canvas.Clear(Papel);
+        Desenhar(surface.Canvas, r, e, geradoEmLocal, anterior);
         using var img = surface.Snapshot();
         using var data = img.Encode(SKEncodedImageFormat.Png, 100);
         return data.ToArray();
     }
 
     /// <summary>PDF vetorial (texto selecionável), página única na largura A4.</summary>
-    public static byte[] Pdf(Relatorio r, RelatorioEconomia? e, DateTime geradoEmLocal)
+    public static byte[] Pdf(Relatorio r, RelatorioEconomia? e, DateTime geradoEmLocal, Relatorio? anterior = null)
     {
-        var altura = Medir(r, e, geradoEmLocal);
+        var altura = Medir(r, e, geradoEmLocal, anterior);
         const float escala = 595f / Largura; // pontos PDF
         using var ms = new MemoryStream();
         using (var doc = SKDocument.CreatePdf(ms, new SKDocumentPdfMetadata
@@ -44,24 +48,24 @@ public static class RelatorioVisual
         {
             var c = doc.BeginPage(595, altura * escala);
             c.Scale(escala);
-            c.Clear(SKColors.White);
-            Desenhar(c, r, e, geradoEmLocal);
+            c.Clear(Papel);
+            Desenhar(c, r, e, geradoEmLocal, anterior);
             doc.EndPage();
             doc.Close();
         }
         return ms.ToArray();
     }
 
-    private static float Medir(Relatorio r, RelatorioEconomia? e, DateTime g)
+    private static float Medir(Relatorio r, RelatorioEconomia? e, DateTime g, Relatorio? ant)
     {
         using var rec = new SKPictureRecorder();
         var c = rec.BeginRecording(new SKRect(0, 0, Largura, 100_000));
-        var h = Desenhar(c, r, e, g);
+        var h = Desenhar(c, r, e, g, ant);
         using var _ = rec.EndRecording();
         return h;
     }
 
-    public static float Desenhar(SKCanvas c, Relatorio r, RelatorioEconomia? e, DateTime geradoEmLocal)
+    public static float Desenhar(SKCanvas c, Relatorio r, RelatorioEconomia? e, DateTime geradoEmLocal, Relatorio? anterior = null)
     {
         ArgumentNullException.ThrowIfNull(c);
         ArgumentNullException.ThrowIfNull(r);
@@ -83,42 +87,78 @@ public static class RelatorioVisual
 
         float w = Largura, y = 0;
 
-        // ===== Cabeçalho (faixa preta da marca) =====
-        c.DrawRect(0, 0, w, 210, pPreto);
-        c.DrawRect(0, 204, w, 6, pLaranja);
-        c.DrawText("DAYFLOW", M, 62, SKTextAlign.Left, fMarca, pLaranja);
-        c.DrawText("Relatório de atividades", M, 122, SKTextAlign.Left, fTitulo, pBranco);
+        // ===== Faixa do período (estilo relatório) =====
         var per = r.Periodo.Inicio == r.Periodo.Fim
             ? Cap(r.Periodo.Inicio.ToString("dddd, dd 'de' MMMM 'de' yyyy", Fmt.PtBr))
             : $"{r.Periodo.Inicio:dd/MM/yyyy} a {r.Periodo.Fim:dd/MM/yyyy} · {r.Periodo.Dias} dias";
-        c.DrawText(per, M, 168, SKTextAlign.Left, fSub, pBranco70);
-        c.DrawText($"Gerado em {geradoEmLocal:dd/MM/yyyy HH:mm}", w - M, 168, SKTextAlign.Right, fPeq, pBranco70);
-        y = 260;
+        var comp = anterior is null ? "" : anterior.Periodo.Inicio == anterior.Periodo.Fim
+            ? $"(comparando com {anterior.Periodo.Inicio:dd/MM/yyyy})"
+            : $"(comparando com {anterior.Periodo.Inicio:dd/MM} a {anterior.Periodo.Fim:dd/MM/yyyy})";
+        using var pFaixa = P(Faixa);
+        using var fFaixa = new SKFont(tf, 22) { Embolden = true };
+        using var fFaixaI = new SKFont(tf, 21) { SkewX = -0.2f };
+        var rotFaixa = $"Período do relatório   |   {per}";
+        var larguraFaixa = Math.Min(w - 220, M + fFaixa.MeasureText(rotFaixa) + (comp.Length > 0 ? 14 + fFaixaI.MeasureText(comp) : 0) + 70);
+        using (var faixa = new SKPath())
+        {
+            faixa.AddRoundRect(new SKRoundRect(new SKRect(-60, 0, larguraFaixa, 76), 38, 38));
+            c.DrawPath(faixa, pFaixa);
+        }
+        c.DrawText(rotFaixa, M, 48, SKTextAlign.Left, fFaixa, pBranco);
+        if (comp.Length > 0) c.DrawText(comp, M + fFaixa.MeasureText(rotFaixa) + 14, 48, SKTextAlign.Left, fFaixaI, pBranco70);
+        // Marca à direita
+        c.DrawCircle(w - M - 150, 46, 20, pLaranja);
+        c.DrawText("DAYFLOW", w - M - 118, 40, SKTextAlign.Left, fMarca, pPreto);
+        c.DrawText("ROTINA", w - M - 118, 64, SKTextAlign.Left, fMarca, pLaranja);
 
-        // ===== KPIs =====
+        c.DrawText("Relatório de atividades", M, 160, SKTextAlign.Left, fTitulo, pPreto);
+        c.DrawText($"Gerado em {geradoEmLocal:dd/MM/yyyy HH:mm} · 100% offline", M, 200, SKTextAlign.Left, fPeq, pCinza);
+        y = 240;
+
+        // ===== KPIs com régua acima/abaixo e variação =====
         var concl = r.Concluidas.Count();
         var abertas = r.EmAberto.Count();
         var canc = r.Canceladas.Count();
         var taxa = concl + abertas == 0 ? 0 : (double)concl / (concl + abertas);
         var diasComTempo = r.PorDia.Count(d => d.Minutos > 0);
-        var kpis = new (string Rot, string Val, string? Det, bool Destaque)[]
+        string? Var(double a, double b, bool pontos = false) =>
+            anterior is null ? null : pontos ? $"({(a - b >= 0 ? "+" : "−")}{Math.Abs(a - b) * 100:0} p.p.)"
+            : b <= 0 ? (a <= 0 ? "(=)" : "(novo)") : $"({(a >= b ? "+" : "−")}{Math.Abs((a - b) / b) * 100:0}%)";
+        int cA = anterior?.Concluidas.Count() ?? 0, aA = anterior?.EmAberto.Count() ?? 0;
+        var taxaA = cA + aA == 0 ? 0 : (double)cA / (cA + aA);
+        var kpis = new (string Rot, string Val, string? Var, bool MaiorMelhor)[]
         {
-            ("TEMPO REGISTRADO", Fmt.Duracao(r.MinutosTotais), diasComTempo > 1 ? $"média {Fmt.Duracao(r.MinutosTotais / Math.Max(1, diasComTempo))}/dia" : null, true),
-            ("CONCLUÍDAS", concl.ToString(Fmt.PtBr), $"{canc} cancelada(s)", false),
-            ("EM ABERTO", abertas.ToString(Fmt.PtBr), null, false),
-            ("TAXA DE CONCLUSÃO", taxa.ToString("P0", Fmt.PtBr).Replace(" ", "", StringComparison.Ordinal), "canceladas fora da conta", false),
+            ("Tempo registrado", Fmt.Duracao(r.MinutosTotais), Var(r.MinutosTotais, anterior?.MinutosTotais ?? 0), true),
+            ("Concluídas", concl.ToString(Fmt.PtBr), Var(concl, cA), true),
+            ("Em aberto", abertas.ToString(Fmt.PtBr), Var(abertas, aA), false),
+            ("Taxa de conclusão", taxa.ToString("P0", Fmt.PtBr).Replace(" ", "", StringComparison.Ordinal),
+                concl + abertas == 0 || cA + aA == 0 ? null : Var(taxa, taxaA, pontos: true), true),
         };
-        float gap = 20, kw = (w - 2 * M - 3 * gap) / 4, kh = 170;
+        using var pRegua = new SKPaint { Color = Linha, StrokeWidth = 3, IsAntialias = true };
+        using var pVar = P(Cinza);
+        float gap = 36, kw = (w - 2 * M - 3 * gap) / 4, kh = 190;
         for (var i = 0; i < kpis.Length; i++)
         {
             var x = M + i * (kw + gap);
             var k = kpis[i];
-            c.DrawRoundRect(new SKRect(x, y, x + kw, y + kh), 18, 18, k.Destaque ? pLaranja : pClaro);
-            c.DrawText(k.Rot, x + 24, y + 42, SKTextAlign.Left, fRot, k.Destaque ? pBranco70 : pCinza);
-            c.DrawText(k.Val, x + 24, y + 110, SKTextAlign.Left, fKpi, k.Destaque ? pBranco : pPreto);
-            if (k.Det is { } det) c.DrawText(det, x + 24, y + 146, SKTextAlign.Left, fPeq, k.Destaque ? pBranco70 : pCinza);
+            c.DrawLine(x, y, x + kw, y, pRegua);
+            c.DrawText(k.Rot, x, y + 46, SKTextAlign.Left, fTxt, pPreto);
+            c.DrawText(k.Val, x, y + 118, SKTextAlign.Left, fKpi, i == 0 ? pLaranja : pPreto);
+            if (k.Var is { } v)
+            {
+                var subiu = v.StartsWith("(+", StringComparison.Ordinal) || v == "(novo)";
+                var neutro = v is "(=)" || v.StartsWith("(+0", StringComparison.Ordinal) || v.StartsWith("(−0", StringComparison.Ordinal);
+                pVar.Color = neutro ? Cinza : subiu == k.MaiorMelhor ? Verde : Vermelho;
+                c.DrawText(v, x, y + 156, SKTextAlign.Left, fTxtB, pVar);
+            }
+            else if (i == 1) c.DrawText($"{canc} cancelada(s)", x, y + 156, SKTextAlign.Left, fPeq, pCinza);
+            c.DrawLine(x, y + kh, x + kw, y + kh, pRegua);
         }
-        y += kh + 64;
+        y += kh + 50;
+        using var fPergunta = new SKFont(tf, 34) { Embolden = true };
+        c.DrawText(r.Periodo.Dias == 1 ? "Como foi o seu dia?" : "Como o seu trabalho evoluiu no período?", M, y + 10, SKTextAlign.Left, fPergunta, pPreto);
+        y += 60;
+        _ = diasComTempo;
 
         // ===== Tempo por projeto =====
         y = Secao(c, "Tempo por projeto", y, fSecao, pPreto, pLaranja);

@@ -110,7 +110,7 @@ public sealed class ErroActivity : Activity
 
         var titulo = new TextView(this) { Text = "O Dayflow encontrou um erro" };
         titulo.SetTextSize(global::Android.Util.ComplexUnitType.Sp, 22);
-        titulo.SetTextColor(global::Android.Graphics.Color.ParseColor("#111111"));
+        titulo.SetTextColor(global::Android.Graphics.Color.ParseColor("#17171A"));
         raiz.AddView(titulo);
 
         var sub = new TextView(this)
@@ -124,7 +124,7 @@ public sealed class ErroActivity : Activity
 
         var botoes = new LinearLayout(this) { Orientation = Orientation.Horizontal };
         var compartilhar = new global::Android.Widget.Button(this) { Text = "Compartilhar" };
-        compartilhar.SetBackgroundColor(global::Android.Graphics.Color.ParseColor("#F26A1B"));
+        compartilhar.SetBackgroundColor(global::Android.Graphics.Color.ParseColor("#FFA600"));
         compartilhar.SetTextColor(global::Android.Graphics.Color.White);
         compartilhar.Click += (_, _) =>
         {
@@ -160,7 +160,7 @@ public sealed class ErroActivity : Activity
         detalhe.SetTextIsSelectable(true);
         detalhe.SetTypeface(global::Android.Graphics.Typeface.Monospace, global::Android.Graphics.TypefaceStyle.Normal);
         detalhe.SetTextSize(global::Android.Util.ComplexUnitType.Sp, 11);
-        detalhe.SetTextColor(global::Android.Graphics.Color.ParseColor("#111111"));
+        detalhe.SetTextColor(global::Android.Graphics.Color.ParseColor("#17171A"));
         detalhe.SetPadding(0, (int)(16 * dp), 0, 0);
         rolagem.AddView(detalhe);
         raiz.AddView(rolagem, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, 0, 1f));

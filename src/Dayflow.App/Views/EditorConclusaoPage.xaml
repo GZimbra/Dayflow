@@ -46,12 +46,12 @@
                     </VerticalStackLayout>
                 </Grid>
 
-                <Border Style="{StaticResource Cartao}" Padding="16" BackgroundColor="{StaticResource BasePreto}">
+                <Border Style="{StaticResource Cartao}" Padding="16" BackgroundColor="{StaticResource BaseLaranja}">
                     <VerticalStackLayout Spacing="4">
-                        <Label Text="ESTIMATIVA" TextColor="{StaticResource BaseLaranja}" FontSize="12" FontFamily="ManropeBold" />
-                        <Label Text="{Binding Previa}" TextColor="{StaticResource BaseBranco}" FontFamily="PlexMono" FontSize="18" />
+                        <Label Text="ESTIMATIVA" TextColor="{StaticResource SobreLaranja}" FontSize="12" FontFamily="ManropeBold" />
+                        <Label Text="{Binding Previa}" TextColor="{StaticResource SobreLaranja}" FontFamily="PlexMono" FontSize="18" />
                         <Label Text="Minutos × pessoas por ocorrência. Mês: dia útil × 21, semana × 52/12. Valores informados por você."
-                               TextColor="#B3FFFFFF" FontSize="12" />
+                               TextColor="{StaticResource SobreLaranjaSuave}" FontSize="12" />
                     </VerticalStackLayout>
                 </Border>
 
