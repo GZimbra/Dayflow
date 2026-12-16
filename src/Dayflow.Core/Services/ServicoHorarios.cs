@@ -33,5 +33,18 @@ public sealed class ServicoHorarios(BancoDayflow banco, ILogger<ServicoHorarios>
     public Task RemoverAsync(int tarefaId, DateOnly dia, CancellationToken ct = default) =>
         banco.EscreverAsync(c => { c.Execute("DELETE FROM HorarioDia WHERE TarefaId = ?1 AND Data = ?2", tarefaId, Mapeamento.Dia(dia)); }, ct);
 
+    /// <summary>Sessões reais do cronômetro no dia (já pausadas), em ordem de início.</summary>
+    public Task<IReadOnlyList<SessaoTempo>> SessoesDoDiaAsync(DateOnly dia, CancellationToken ct = default) =>
+        banco.LerAsync<IReadOnlyList<SessaoTempo>>(c => c.Query<SessaoLinha>(
+                "SELECT TarefaId, InicioMin, FimMin FROM SessaoTempo WHERE Data = ?1 ORDER BY InicioMin, Id", Mapeamento.Dia(dia))
+            .Select(l => new SessaoTempo(l.TarefaId, l.InicioMin, l.FimMin)).ToList(), ct);
+
+    private sealed class SessaoLinha
+    {
+        public int TarefaId { get; set; }
+        public int InicioMin { get; set; }
+        public int FimMin { get; set; }
+    }
+
     public static string Formatar(int minutos) => $"{minutos / 60:00}:{minutos % 60:00}";
 }

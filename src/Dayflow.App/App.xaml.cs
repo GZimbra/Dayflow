@@ -18,8 +18,18 @@ public partial class App : Application
         UserAppTheme = cfg.Tema;
     }
 
-    protected override Window CreateWindow(IActivationState? activationState) =>
-        new(new AppShell()) { Title = "Dayflow" };
+    protected override Window CreateWindow(IActivationState? activationState)
+    {
+        var w = new Window(new AppShell()) { Title = "Dayflow" };
+#if WINDOWS
+        // Desktop: abre em tamanho de tablet deitado (trilho fixo + agenda em 2 painéis); redimensionável.
+        w.Width = 1280;
+        w.Height = 820;
+        w.MinimumWidth = 420;
+        w.MinimumHeight = 560;
+#endif
+        return w;
+    }
 
     protected override async void OnStart()
     {
@@ -30,6 +40,10 @@ public partial class App : Application
         {
             var cfg = _sp.GetRequiredService<IConfiguracoes>();
             await _sp.GetRequiredService<IAgendadorLembretes>().AplicarAsync(cfg.Lembretes);
+#if ANDROID
+            // Notificação contínua + widget do cronômetro refletem o estado salvo (sobrevive a kill/reboot).
+            await _sp.GetRequiredService<Platforms.Android.PresencaCronometro>().AtualizarAsync();
+#endif
         }
         catch (Exception ex)
         {

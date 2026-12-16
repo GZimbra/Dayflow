@@ -39,6 +39,7 @@ public static class MauiProgram
         b.Services.AddSingleton<IExportador, Exportador>();
 #if ANDROID
         b.Services.AddSingleton<IAgendadorLembretes, Dayflow.App.Platforms.Android.AgendadorLembretesAndroid>();
+        b.Services.AddSingleton<Dayflow.App.Platforms.Android.PresencaCronometro>();
 #else
         b.Services.AddSingleton<IAgendadorLembretes, AgendadorNulo>();
 #endif

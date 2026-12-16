@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:Dayflow.App.ViewModels"
+             xmlns:c="clr-namespace:Dayflow.App.Controles"
              x:Class="Dayflow.App.Views.AgendaPage"
              x:DataType="vm:AgendaViewModel"
              Title="Agenda">
@@ -9,17 +10,21 @@
     <ContentPage.Resources>
         <!-- Altura da célula do calendário: 54 no tablet, menor no celular (AgendaPage.AplicarDensidade). -->
         <x:Double x:Key="AltCelulaCal">54</x:Double>
+        <x:Double x:Key="AltKpiDia">118</x:Double>
         <DataTemplate x:Key="CelulaDia" x:DataType="vm:DiaCalendarioVm">
             <Grid HeightRequest="{DynamicResource AltCelulaCal}" Padding="3">
-                <Border x:Name="Celula" StrokeShape="RoundRectangle 14" StrokeThickness="0"
-                        BackgroundColor="Transparent">
+                <Border x:Name="Celula" StrokeShape="RoundRectangle 24" StrokeThickness="0"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource Superficie}, Dark={StaticResource LinhaEscuro}}">
                     <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding DoMes}" Value="False">
+                            <Setter Property="BackgroundColor" Value="Transparent" />
+                        </DataTrigger>
                         <DataTrigger TargetType="Border" Binding="{Binding EhHoje}" Value="True">
                             <Setter Property="Stroke" Value="{StaticResource BaseLaranja}" />
                             <Setter Property="StrokeThickness" Value="2" />
                         </DataTrigger>
                         <DataTrigger TargetType="Border" Binding="{Binding Selecionado}" Value="True">
-                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BasePreto}, Dark={StaticResource BaseBranco}}" />
+                            <Setter Property="BackgroundColor" Value="{StaticResource BaseLaranja}" />
                         </DataTrigger>
                     </Border.Triggers>
                     <Border.GestureRecognizers>
@@ -27,19 +32,25 @@
                                               CommandParameter="{Binding .}" />
                     </Border.GestureRecognizers>
                     <Grid RowDefinitions="*,Auto" Padding="0,4">
-                        <Label Text="{Binding Numero}" FontFamily="ManropeSemiBold" FontSize="15"
+                        <Label Text="{Binding Numero}" FontFamily="ManropeBold" FontSize="14.5"
                                HorizontalOptions="Center" VerticalOptions="Center">
                             <Label.Triggers>
                                 <DataTrigger TargetType="Label" Binding="{Binding DoMes}" Value="False">
                                     <Setter Property="Opacity" Value="0.35" />
                                 </DataTrigger>
                                 <DataTrigger TargetType="Label" Binding="{Binding Selecionado}" Value="True">
-                                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource BaseBranco}, Dark={StaticResource BasePreto}}" />
+                                    <Setter Property="TextColor" Value="{StaticResource SobreLaranja}" />
                                 </DataTrigger>
                             </Label.Triggers>
                         </Label>
-                        <Ellipse Grid.Row="1" WidthRequest="6" HeightRequest="6" Fill="{StaticResource BaseLaranja}"
-                                 HorizontalOptions="Center" IsVisible="{Binding TemPendencia}" />
+                        <Ellipse Grid.Row="1" WidthRequest="5" HeightRequest="5" Fill="{StaticResource BaseLaranja}"
+                                 HorizontalOptions="Center" IsVisible="{Binding TemPendencia}">
+                            <Ellipse.Triggers>
+                                <DataTrigger TargetType="Ellipse" Binding="{Binding Selecionado}" Value="True">
+                                    <Setter Property="Fill" Value="{StaticResource SobreLaranja}" />
+                                </DataTrigger>
+                            </Ellipse.Triggers>
+                        </Ellipse>
                     </Grid>
                 </Border>
             </Grid>
@@ -49,17 +60,21 @@
     <Grid x:Name="Grade" Padding="{OnIdiom Phone='16,16', Default='28,24'}" ColumnSpacing="28" RowSpacing="20"
           ColumnDefinitions="400,*" RowDefinitions="*">
 
-        <!-- ===== Painel do calendário ===== -->
+        <!-- ===== Painel esquerdo: calendário + KPIs do dia ===== -->
         <ScrollView x:Name="PainelCalendario" Grid.Column="0">
-            <VerticalStackLayout Spacing="20">
+            <VerticalStackLayout Spacing="16">
                 <Border Style="{StaticResource Painel}" Padding="16,18">
                     <VerticalStackLayout Spacing="12">
-                        <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="4">
-                            <Label Text="{Binding TituloMes}" Style="{StaticResource Titulo}" VerticalOptions="Center" LineBreakMode="TailTruncation" />
-                            <Button Grid.Column="1" Text="Hoje" Style="{StaticResource Chip}" Command="{Binding IrParaHojeCommand}" />
-                            <ImageButton Grid.Column="2" Source="ic_esquerda_preto.png" Style="{StaticResource BotaoIcone}"
+                        <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="4">
+                            <Border Style="{StaticResource IconeKpi}" BackgroundColor="{StaticResource BaseLaranja}" Margin="0,0,8,0">
+                                <Image Source="ic_agenda_preto.png" />
+                            </Border>
+                            <Label Grid.Column="1" Text="{Binding TituloMes}" Style="{StaticResource Subtitulo}" FontFamily="ManropeBold"
+                                   LineBreakMode="WordWrap" MaxLines="2" VerticalOptions="Center" />
+                            <Button Grid.Column="2" Text="Hoje" Style="{StaticResource Chip}" Padding="14,6" Command="{Binding IrParaHojeCommand}" />
+                            <ImageButton Grid.Column="3" Source="{AppThemeBinding Light=ic_esquerda_preto.png, Dark=ic_esquerda.png}" Style="{StaticResource BotaoIcone}"
                                          Command="{Binding AnteriorCommand}" SemanticProperties.Description="Anterior (mês ou semana)" />
-                            <ImageButton Grid.Column="3" Source="ic_direita_preto.png" Style="{StaticResource BotaoIcone}"
+                            <ImageButton Grid.Column="4" Source="{AppThemeBinding Light=ic_direita_preto.png, Dark=ic_direita.png}" Style="{StaticResource BotaoIcone}"
                                          Command="{Binding SeguinteCommand}" SemanticProperties.Description="Seguinte (mês ou semana)" />
                         </Grid>
 
@@ -83,7 +98,7 @@
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate x:DataType="vm:SemanaVm">
                                     <Grid HeightRequest="{DynamicResource AltCelulaCal}" Padding="2,3">
-                                        <Border StrokeShape="RoundRectangle 10" StrokeThickness="0" BackgroundColor="Transparent">
+                                        <Border StrokeShape="RoundRectangle 12" StrokeThickness="0" BackgroundColor="Transparent">
                                             <Border.Triggers>
                                                 <DataTrigger TargetType="Border" Binding="{Binding Atual}" Value="True">
                                                     <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource LaranjaNevoa}, Dark={StaticResource LaranjaNevoaEscuro}}" />
@@ -94,7 +109,7 @@
                                                                       CommandParameter="{Binding .}" />
                                             </Border.GestureRecognizers>
                                             <Label Text="{Binding Numero}" FontFamily="PlexMono" FontSize="12" HorizontalOptions="Center" VerticalOptions="Center"
-                                                   TextColor="{StaticResource LaranjaPressionado}" />
+                                                   TextColor="{AppThemeBinding Light={StaticResource LaranjaTexto}, Dark={StaticResource LaranjaTextoEscuro}}" />
                                         </Border>
                                     </Grid>
                                 </DataTemplate>
@@ -111,10 +126,10 @@
 
                         <!-- Só a semana do dia selecionado (celular em pé) -->
                         <Grid ColumnDefinitions="34,*" IsVisible="{Binding CalendarioRecolhido}">
-                            <Border StrokeShape="RoundRectangle 10" StrokeThickness="0" Margin="2,3"
+                            <Border StrokeShape="RoundRectangle 12" StrokeThickness="0" Margin="2,3"
                                     BackgroundColor="{AppThemeBinding Light={StaticResource LaranjaNevoa}, Dark={StaticResource LaranjaNevoaEscuro}}">
                                 <Label Text="{Binding SemanaIso}" FontFamily="PlexMono" FontSize="12" HorizontalOptions="Center" VerticalOptions="Center"
-                                       TextColor="{StaticResource LaranjaPressionado}" />
+                                       TextColor="{AppThemeBinding Light={StaticResource LaranjaTexto}, Dark={StaticResource LaranjaTextoEscuro}}" />
                             </Border>
                             <CollectionView x:Name="FaixaSemana" Grid.Column="1" ItemsSource="{Binding DiasDaSemana}" SelectionMode="None" HeightRequest="54"
                                             ItemTemplate="{StaticResource CelulaDia}">
@@ -133,78 +148,121 @@
                     </VerticalStackLayout>
                 </Border>
 
-                <!-- Resumo do dia -->
-                <Border Style="{StaticResource Cartao}">
-                    <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto" RowSpacing="2">
-                        <Label Text="registrado" Style="{StaticResource Sobrelinha}" />
-                        <Label Grid.Column="1" Text="abertas" Style="{StaticResource Sobrelinha}" />
-                        <Label Grid.Column="2" Text="concluídas" Style="{StaticResource Sobrelinha}" />
-                        <Label Grid.Row="1" Text="{Binding ResumoTempo}" Style="{StaticResource Titulo}" />
-                        <Label Grid.Row="1" Grid.Column="1" Text="{Binding ResumoAbertas}" Style="{StaticResource Titulo}" />
-                        <Label Grid.Row="1" Grid.Column="2" Text="{Binding ResumoConcluidas}" Style="{StaticResource Titulo}" TextColor="{StaticResource BaseLaranja}" />
+                <!-- KPIs do dia: 4 cartões de mesma altura. 2×2 na coluna lateral (deitado), 4 lado a lado em pé (AgendaPage). -->
+                <Grid x:Name="KpisDia" ColumnDefinitions="*,*" ColumnSpacing="12" RowSpacing="12">
+                <Border Style="{StaticResource CartaoKpi}" Padding="10,10,10,6" HeightRequest="{DynamicResource AltKpiDia}">
+                    <Grid>
+                        <c:Medidor Valor="{Binding ProgressoDia}" Espessura="9" WidthRequest="116" HeightRequest="92" HorizontalOptions="Center" VerticalOptions="Start" Margin="0,4,0,0" />
+                        <VerticalStackLayout VerticalOptions="Start" Margin="0,34,0,0" Spacing="-2">
+                            <Label Text="{Binding ProgressoTexto}" FontFamily="ManropeBold" FontSize="22" HorizontalTextAlignment="Center" />
+                            <Label Text="{Binding ResumoConcluidas, StringFormat='{0} feitas'}" Style="{StaticResource Legenda}" FontSize="11" HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                        <Label Text="progresso do dia" Style="{StaticResource Sobrelinha}" FontSize="10" HorizontalTextAlignment="Center" VerticalOptions="End" />
                     </Grid>
                 </Border>
+                <Border Style="{StaticResource CartaoDestaque}" Padding="14,12" HeightRequest="{DynamicResource AltKpiDia}">
+                    <Grid RowDefinitions="Auto,*,Auto">
+                        <Border Style="{StaticResource IconeKpi}" BackgroundColor="#33FFFFFF" WidthRequest="32" HeightRequest="32" Padding="7" HorizontalOptions="Start">
+                            <Image Source="ic_relogio_preto.png" />
+                        </Border>
+                        <Label Grid.Row="2" Text="registrado" FontFamily="ManropeBold" FontSize="10.5" CharacterSpacing="1.2" TextTransform="Uppercase" TextColor="{StaticResource SobreLaranjaSuave}" />
+                        <Label Grid.Row="1" Text="{Binding ResumoTempo}" FontFamily="ManropeBold" FontSize="22" TextColor="{StaticResource SobreLaranja}" VerticalOptions="End" LineBreakMode="TailTruncation" />
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource CartaoKpi}" Padding="14,12" HeightRequest="{DynamicResource AltKpiDia}">
+                    <Grid RowDefinitions="Auto,*,Auto">
+                        <Border Style="{StaticResource IconeKpi}" WidthRequest="32" HeightRequest="32" Padding="7" HorizontalOptions="Start">
+                            <Image Source="ic_projetos_laranja.png" />
+                        </Border>
+                        <Label Grid.Row="2" Text="abertas" Style="{StaticResource Sobrelinha}" FontSize="10.5" />
+                        <Label Grid.Row="1" Text="{Binding ResumoAbertas}" FontFamily="ManropeBold" FontSize="22" VerticalOptions="End" />
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource CartaoKpi}" Padding="14,12" HeightRequest="{DynamicResource AltKpiDia}">
+                    <Grid RowDefinitions="Auto,*,Auto">
+                        <Border Style="{StaticResource IconeKpi}" WidthRequest="32" HeightRequest="32" Padding="7" HorizontalOptions="Start">
+                            <Image Source="ic_check_laranja.png" />
+                        </Border>
+                        <Label Grid.Row="2" Text="concluídas" Style="{StaticResource Sobrelinha}" FontSize="10.5" />
+                        <Label Grid.Row="1" Text="{Binding ResumoConcluidas}" FontFamily="ManropeBold" FontSize="22" VerticalOptions="End" TextColor="{AppThemeBinding Light={StaticResource LaranjaTexto}, Dark={StaticResource BaseLaranja}}" />
+                    </Grid>
+                </Border>
+                </Grid>
             </VerticalStackLayout>
         </ScrollView>
 
         <!-- ===== Painel do dia ===== -->
         <Grid x:Name="PainelDia" Grid.Column="1" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="14" MinimumHeightRequest="0">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                <VerticalStackLayout Spacing="0">
-                    <HorizontalStackLayout Spacing="8">
-                        <Border StrokeThickness="0" StrokeShape="RoundRectangle 8" BackgroundColor="{StaticResource BasePreto}" Padding="8,2" VerticalOptions="Center">
-                            <Label Text="{Binding SemTitulo}" FontFamily="ManropeBold" FontSize="11.5" TextColor="{StaticResource BaseLaranja}" />
+                <VerticalStackLayout Spacing="2">
+                    <FlexLayout Wrap="Wrap" AlignItems="Center">
+                        <Label Margin="0,0,8,2" Text="{Binding Saudacao}" Style="{StaticResource Sobrelinha}" VerticalOptions="Center"
+                               TextColor="{AppThemeBinding Light={StaticResource LaranjaTexto}, Dark={StaticResource BaseLaranja}}" />
+                        <Label Margin="0,0,8,2" Text="·" Style="{StaticResource Sobrelinha}" VerticalOptions="Center" />
+                        <Label Margin="0,0,8,2" Text="{Binding SemanaDia}" Style="{StaticResource Sobrelinha}" VerticalOptions="Center" />
+                        <Border Margin="0,0,8,2" Style="{StaticResource Selo}" VerticalOptions="Center" Padding="8,2">
+                            <Label Text="{Binding SemTitulo}" FontFamily="ManropeBold" FontSize="11"
+                                   TextColor="{AppThemeBinding Light={StaticResource LaranjaTexto}, Dark={StaticResource BaseLaranja}}" />
                         </Border>
-                        <Label Text="{Binding SemanaDia}" Style="{StaticResource Sobrelinha}" VerticalOptions="Center" />
-                    </HorizontalStackLayout>
+                    </FlexLayout>
                     <Label x:Name="TituloDiaLabel" Text="{Binding TituloDia}" Style="{StaticResource Display}" LineBreakMode="TailTruncation" />
                 </VerticalStackLayout>
-                <Button x:Name="BotaoNova" Grid.Column="1" Text="+  Nova tarefa" VerticalOptions="End" Command="{Binding NovaTarefaCommand}" />
+                <Button x:Name="BotaoNova" Grid.Column="1" Text="+  Nova tarefa" VerticalOptions="Center" Command="{Binding NovaTarefaCommand}" />
             </Grid>
 
-            <!-- Lista | Por hora -->
-            <Grid Grid.Row="2" ColumnDefinitions="Auto,Auto,*" ColumnSpacing="8">
-                <Button Text="Lista" Style="{StaticResource Chip}" Command="{Binding AlternarModoCommand}" CommandParameter="lista">
-                    <Button.Triggers><DataTrigger TargetType="Button" Binding="{Binding ModoLista}" Value="True">
-                        <Setter Property="BackgroundColor" Value="{StaticResource BasePreto}" /><Setter Property="TextColor" Value="{StaticResource BaseBranco}" />
-                    </DataTrigger></Button.Triggers>
-                </Button>
-                <Button Grid.Column="1" Text="Por hora" Style="{StaticResource Chip}" Command="{Binding AlternarModoCommand}" CommandParameter="hora">
-                    <Button.Triggers><DataTrigger TargetType="Button" Binding="{Binding ModoHora}" Value="True">
-                        <Setter Property="BackgroundColor" Value="{StaticResource BasePreto}" /><Setter Property="TextColor" Value="{StaticResource BaseBranco}" />
-                    </DataTrigger></Button.Triggers>
-                </Button>
-                <Label Grid.Column="2" Text="{Binding SemHorarioResumo}" Style="{StaticResource Legenda}" VerticalOptions="Center"
+            <!-- Lista | Por hora (segmentado em pílula) -->
+            <Grid Grid.Row="2" ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                <Border StrokeThickness="0" StrokeShape="RoundRectangle 22" Padding="4"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource Superficie}, Dark={StaticResource SuperficieEscuro}}">
+                    <HorizontalStackLayout Spacing="4">
+                        <Button Text="Timeline" Style="{StaticResource Chip}" BackgroundColor="Transparent" BorderWidth="0" MinimumHeightRequest="36" Padding="16,6"
+                                Command="{Binding AlternarModoCommand}" CommandParameter="lista">
+                            <Button.Triggers><DataTrigger TargetType="Button" Binding="{Binding ModoLista}" Value="True">
+                                <Setter Property="BackgroundColor" Value="{StaticResource BaseLaranja}" /><Setter Property="TextColor" Value="{StaticResource SobreLaranja}" />
+                            </DataTrigger></Button.Triggers>
+                        </Button>
+                        <Button Text="Por hora" Style="{StaticResource Chip}" BackgroundColor="Transparent" BorderWidth="0" MinimumHeightRequest="36" Padding="16,6"
+                                Command="{Binding AlternarModoCommand}" CommandParameter="hora">
+                            <Button.Triggers><DataTrigger TargetType="Button" Binding="{Binding ModoHora}" Value="True">
+                                <Setter Property="BackgroundColor" Value="{StaticResource BaseLaranja}" /><Setter Property="TextColor" Value="{StaticResource SobreLaranja}" />
+                            </DataTrigger></Button.Triggers>
+                        </Button>
+                    </HorizontalStackLayout>
+                </Border>
+                <Label Grid.Column="1" Text="{Binding SemHorarioResumo}" Style="{StaticResource Legenda}" VerticalOptions="Center"
                        HorizontalTextAlignment="End" IsVisible="{Binding ModoHora}" LineBreakMode="WordWrap" />
             </Grid>
 
-            <!-- Cronômetro em andamento -->
-            <Border x:Name="CartaoCronometro" Grid.Row="1" IsVisible="{Binding CronometroAtivo}" StrokeThickness="0" StrokeShape="RoundRectangle 18"
+            <!-- Cronômetro em andamento (cartão de destaque laranja, texto escuro) -->
+            <Border x:Name="CartaoCronometro" Grid.Row="1" IsVisible="{Binding CronometroAtivo}" StrokeThickness="0" StrokeShape="RoundRectangle 24"
                     Background="{StaticResource GradienteLaranja}" Padding="20,16">
                 <Grid x:Name="GradeCronometro" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="16">
-                    <Image x:Name="IconeCronometro" Source="ic_relogio.png" WidthRequest="28" HeightRequest="28" VerticalOptions="Center" />
+                    <Border x:Name="IconeCronometro" WidthRequest="44" HeightRequest="44" StrokeThickness="0" StrokeShape="RoundRectangle 22"
+                            BackgroundColor="#33FFFFFF" Padding="11" VerticalOptions="Center">
+                        <Image Source="ic_relogio_preto.png" />
+                    </Border>
                     <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="0">
-                        <Label Text="EM ANDAMENTO" FontFamily="ManropeBold" FontSize="11" CharacterSpacing="1.4" TextColor="#FFE3D1" />
-                        <Label Text="{Binding CronometroTarefa}" FontFamily="ManropeSemiBold" FontSize="17"
-                               TextColor="{StaticResource BaseBranco}" LineBreakMode="WordWrap" MaxLines="3" />
+                        <Label Text="EM ANDAMENTO" FontFamily="ManropeBold" FontSize="11" CharacterSpacing="1.4" TextColor="{StaticResource SobreLaranjaSuave}" />
+                        <Label Text="{Binding CronometroTarefa}" FontFamily="ManropeBold" FontSize="17"
+                               TextColor="{StaticResource SobreLaranja}" LineBreakMode="WordWrap" MaxLines="3" />
                     </VerticalStackLayout>
                     <Label x:Name="CronometroTempoLabel" Grid.Column="2" Text="{Binding CronometroTempo}" FontFamily="PlexMono" FontSize="30"
-                           TextColor="{StaticResource BaseBranco}" VerticalOptions="Center" />
+                           TextColor="{StaticResource SobreLaranja}" VerticalOptions="Center" />
                     <Button x:Name="BotaoPausar" Grid.Column="3" Text="Pausar" BackgroundColor="{StaticResource BasePreto}"
-                            TextColor="{StaticResource BaseBranco}" Command="{Binding PausarCronometroCommand}" />
+                            TextColor="{StaticResource BaseLaranja}" Command="{Binding PausarCronometroCommand}" />
                 </Grid>
             </Border>
 
-            <!-- Visão hora a hora: toque na hora para encaixar uma atividade -->
+            <!-- Visão hora a hora: régua de horas + linha do tempo; toque na hora para encaixar uma atividade -->
             <CollectionView x:Name="ListaHoras" Grid.Row="3" ItemsSource="{Binding Horas}" SelectionMode="None" IsVisible="{Binding ModoHora}">
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="vm:HoraVm">
-                        <Grid ColumnDefinitions="64,*" MinimumHeightRequest="58" Opacity="{Binding Opacidade}">
+                        <Grid ColumnDefinitions="56,18,*" MinimumHeightRequest="62" Opacity="{Binding Opacidade}">
                             <Grid.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding ToqueHoraCommand, Source={RelativeSource AncestorType={x:Type vm:AgendaViewModel}}, x:DataType=vm:AgendaViewModel}"
                                                       CommandParameter="{Binding .}" />
                             </Grid.GestureRecognizers>
-                            <Label Text="{Binding Rotulo}" FontFamily="PlexMono" FontSize="13" VerticalOptions="Start" Margin="0,8,0,0"
+                            <Label Text="{Binding Rotulo}" FontFamily="PlexMono" FontSize="13" VerticalOptions="Start" Margin="0,6,0,0"
                                    TextColor="{AppThemeBinding Light={StaticResource TextoSuave}, Dark={StaticResource TextoSuaveEscuro}}">
                                 <Label.Triggers>
                                     <DataTrigger TargetType="Label" Binding="{Binding Agora}" Value="True">
@@ -213,140 +271,200 @@
                                     </DataTrigger>
                                 </Label.Triggers>
                             </Label>
-                            <Border Grid.Column="1" StrokeThickness="0" BackgroundColor="Transparent" Padding="0,4">
-                                <VerticalStackLayout Spacing="6">
-                                    <BoxView HeightRequest="1" Color="{AppThemeBinding Light={StaticResource Linha}, Dark={StaticResource LinhaEscuro}}">
-                                        <BoxView.Triggers>
-                                            <DataTrigger TargetType="BoxView" Binding="{Binding Agora}" Value="True">
-                                                <Setter Property="Color" Value="{StaticResource BaseLaranja}" />
-                                                <Setter Property="HeightRequest" Value="2" />
-                                            </DataTrigger>
-                                        </BoxView.Triggers>
-                                    </BoxView>
-                                    <Label Text="toque para planejar" Style="{StaticResource Legenda}" FontSize="12" IsVisible="{Binding Vazia}" Opacity="0.55" Margin="4,6,0,8" />
-                                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Itens}" Spacing="6">
-                                        <BindableLayout.ItemTemplate>
-                                            <DataTemplate x:DataType="vm:ItemTarefaVm">
-                                                <Border StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="0" Opacity="{Binding Opacidade}"
-                                                        BackgroundColor="{AppThemeBinding Light={StaticResource LaranjaNevoa}, Dark={StaticResource LaranjaNevoaEscuro}}">
-                                                    <Border.GestureRecognizers>
-                                                        <TapGestureRecognizer Command="{Binding ToqueItemHoraCommand, Source={RelativeSource AncestorType={x:Type vm:AgendaViewModel}}, x:DataType=vm:AgendaViewModel}"
-                                                                              CommandParameter="{Binding .}" />
-                                                    </Border.GestureRecognizers>
-                                                    <Grid ColumnDefinitions="5,*,Auto" ColumnSpacing="12">
-                                                        <BoxView Color="{Binding CorProjeto}" />
-                                                        <VerticalStackLayout Grid.Column="1" Padding="0,8" Spacing="1">
-                                                            <Label Text="{Binding Titulo}" FontFamily="ManropeSemiBold" FontSize="14.5"
-                                                                   TextDecorations="{Binding Decoracao}" LineBreakMode="WordWrap" />
-                                                            <Label Text="{Binding Projeto}" Style="{StaticResource Legenda}" FontSize="12" />
-                                                        </VerticalStackLayout>
-                                                        <Label Grid.Column="2" Text="{Binding Horario}" FontFamily="PlexMono" FontSize="12.5" Margin="0,0,12,0"
-                                                               TextColor="{StaticResource LaranjaPressionado}" VerticalOptions="Center" />
+                            <!-- trilho vertical com nó da hora -->
+                            <BoxView Grid.Column="1" WidthRequest="2" HorizontalOptions="Center"
+                                     Color="{AppThemeBinding Light={StaticResource Linha}, Dark={StaticResource LinhaEscuro}}" />
+                            <Ellipse Grid.Column="1" WidthRequest="10" HeightRequest="10" VerticalOptions="Start" Margin="0,10,0,0" HorizontalOptions="Center"
+                                     Fill="{AppThemeBinding Light={StaticResource Linha}, Dark={StaticResource LinhaEscuro}}">
+                                <Ellipse.Triggers>
+                                    <DataTrigger TargetType="Ellipse" Binding="{Binding Agora}" Value="True">
+                                        <Setter Property="Fill" Value="{StaticResource BaseLaranja}" />
+                                        <Setter Property="WidthRequest" Value="12" />
+                                        <Setter Property="HeightRequest" Value="12" />
+                                    </DataTrigger>
+                                </Ellipse.Triggers>
+                            </Ellipse>
+                            <VerticalStackLayout Grid.Column="2" Spacing="6" Padding="8,4,0,6">
+                                <Label Text="toque para planejar" Style="{StaticResource Legenda}" FontSize="12" IsVisible="{Binding Vazia}" Opacity="0.55" Margin="4,6,0,8" />
+                                <!-- Realizado: o que o cronômetro registrou nesta hora (preenche a hora com a atividade) -->
+                                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Realizados}" Spacing="6" IsVisible="{Binding TemRealizado}">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:BlocoRealizadoVm">
+                                            <Border StrokeThickness="0" StrokeShape="RoundRectangle 16" Padding="12,8,12,10"
+                                                    BackgroundColor="{AppThemeBinding Light={StaticResource LaranjaNevoa}, Dark={StaticResource LaranjaNevoaEscuro}}">
+                                                <Border.Triggers>
+                                                    <DataTrigger TargetType="Border" Binding="{Binding Ativo}" Value="True">
+                                                        <Setter Property="Stroke" Value="{StaticResource BaseLaranja}" />
+                                                        <Setter Property="StrokeThickness" Value="1.5" />
+                                                    </DataTrigger>
+                                                </Border.Triggers>
+                                                <VerticalStackLayout Spacing="6">
+                                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                                                        <Ellipse WidthRequest="8" HeightRequest="8" Fill="{Binding Cor}" VerticalOptions="Center" />
+                                                        <Label Grid.Column="1" Text="{Binding Titulo}" FontFamily="ManropeSemiBold" FontSize="13.5" LineBreakMode="WordWrap" />
+                                                        <Border Grid.Column="2" Style="{StaticResource Selo}" BackgroundColor="{StaticResource BaseLaranja}" Padding="7,1"
+                                                                IsVisible="{Binding Ativo}" VerticalOptions="Center">
+                                                            <Label Text="AO VIVO" FontFamily="ManropeBold" FontSize="9.5" CharacterSpacing="1" TextColor="{StaticResource SobreLaranja}" />
+                                                        </Border>
                                                     </Grid>
-                                                </Border>
-                                            </DataTemplate>
-                                        </BindableLayout.ItemTemplate>
-                                    </VerticalStackLayout>
+                                                    <!-- barra de preenchimento da hora: posição e tamanho = minutos reais -->
+                                                    <Border HeightRequest="6" StrokeThickness="0" StrokeShape="RoundRectangle 3" Padding="0"
+                                                            BackgroundColor="{AppThemeBinding Light={StaticResource Linha}, Dark={StaticResource LinhaEscuro}}">
+                                                        <Grid ColumnSpacing="0">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="{Binding Antes}" />
+                                                                <ColumnDefinition Width="{Binding Usado}" />
+                                                                <ColumnDefinition Width="{Binding Depois}" />
+                                                            </Grid.ColumnDefinitions>
+                                                            <BoxView Grid.Column="1" Color="{StaticResource BaseLaranja}" CornerRadius="3" />
+                                                        </Grid>
+                                                    </Border>
+                                                    <Label Text="{Binding Texto}" FontFamily="PlexMono" FontSize="11.5"
+                                                           TextColor="{AppThemeBinding Light={StaticResource LaranjaTexto}, Dark={StaticResource LaranjaTextoEscuro}}" />
+                                                </VerticalStackLayout>
+                                            </Border>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
                                 </VerticalStackLayout>
-                            </Border>
+                                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Itens}" Spacing="6">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:ItemTarefaVm">
+                                            <Border StrokeThickness="0" StrokeShape="RoundRectangle 18" Padding="6,6,14,6" Opacity="{Binding Opacidade}"
+                                                    BackgroundColor="{AppThemeBinding Light={StaticResource Superficie}, Dark={StaticResource SuperficieEscuro}}">
+                                                <Border.GestureRecognizers>
+                                                    <TapGestureRecognizer Command="{Binding ToqueItemHoraCommand, Source={RelativeSource AncestorType={x:Type vm:AgendaViewModel}}, x:DataType=vm:AgendaViewModel}"
+                                                                          CommandParameter="{Binding .}" />
+                                                </Border.GestureRecognizers>
+                                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                                    <Border WidthRequest="36" HeightRequest="36" StrokeThickness="0" StrokeShape="RoundRectangle 18"
+                                                            BackgroundColor="{Binding CorProjeto}" Padding="9" VerticalOptions="Center">
+                                                        <Image Source="{Binding IconePilula}" />
+                                                    </Border>
+                                                    <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
+                                                        <Label Text="{Binding Titulo}" FontFamily="ManropeSemiBold" FontSize="14.5"
+                                                               TextDecorations="{Binding Decoracao}" LineBreakMode="WordWrap" />
+                                                        <Label Text="{Binding Projeto}" Style="{StaticResource Legenda}" FontSize="12" />
+                                                    </VerticalStackLayout>
+                                                    <Label Grid.Column="2" Text="{Binding Horario}" FontFamily="PlexMono" FontSize="12.5"
+                                                           TextColor="{AppThemeBinding Light={StaticResource LaranjaTexto}, Dark={StaticResource BaseLaranja}}" VerticalOptions="Center" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+                            </VerticalStackLayout>
                         </Grid>
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
             </CollectionView>
 
+            <!-- Timeline do dia: pílula com ícone (cor do projeto) ligada por um trilho vertical -->
             <CollectionView x:Name="Lista" Grid.Row="3" ItemsSource="{Binding Tarefas}" SelectionMode="None" IsVisible="{Binding ModoLista}"
                             CanReorderItems="True" ReorderCompleted="AoReordenar">
                 <CollectionView.ItemsLayout>
-                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="10" />
+                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="0" />
                 </CollectionView.ItemsLayout>
                 <CollectionView.EmptyView>
-                    <VerticalStackLayout Padding="0,60" Spacing="8" HorizontalOptions="Center">
+                    <VerticalStackLayout Padding="0,60" Spacing="10" HorizontalOptions="Center">
+                        <Border Style="{StaticResource IconeKpi}" WidthRequest="56" HeightRequest="56" StrokeShape="RoundRectangle 28" Padding="15" HorizontalOptions="Center">
+                            <Image Source="ic_agenda_laranja.png" />
+                        </Border>
                         <Label Text="Dia livre" Style="{StaticResource Titulo}" HorizontalTextAlignment="Center" />
                         <Label Text="Nenhuma tarefa ou rotina para este dia." Style="{StaticResource Legenda}" HorizontalTextAlignment="Center" />
                     </VerticalStackLayout>
                 </CollectionView.EmptyView>
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="vm:ItemTarefaVm">
-                        <Border Style="{StaticResource Cartao}" Padding="0" Opacity="{Binding Opacidade}">
-                            <Border.Triggers>
-                                <DataTrigger TargetType="Border" Binding="{Binding Rodando}" Value="True">
-                                    <Setter Property="Stroke" Value="{StaticResource BaseLaranja}" />
-                                    <Setter Property="StrokeThickness" Value="2" />
-                                </DataTrigger>
-                            </Border.Triggers>
-                            <Grid ColumnDefinitions="6,60,*,Auto" MinimumHeightRequest="76">
-                                <BoxView Color="{Binding CorProjeto}" />
+                        <Grid ColumnDefinitions="56,*" Padding="0,5">
+                            <!-- trilho contínuo atrás das pílulas -->
+                            <BoxView WidthRequest="2" HorizontalOptions="Center" Margin="0,-5"
+                                     Color="{AppThemeBinding Light={StaticResource Linha}, Dark={StaticResource LinhaEscuro}}" />
+                            <Border WidthRequest="46" MinimumHeightRequest="64" StrokeShape="RoundRectangle 23" StrokeThickness="0"
+                                    BackgroundColor="{Binding CorProjeto}" Opacity="{Binding Opacidade}" VerticalOptions="Fill" HorizontalOptions="Center">
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding Rodando}" Value="True">
+                                        <Setter Property="Stroke" Value="{StaticResource BaseLaranja}" />
+                                        <Setter Property="StrokeThickness" Value="3" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Image Source="{Binding IconePilula}" WidthRequest="22" HeightRequest="22" VerticalOptions="Center" />
+                            </Border>
 
-                                <!-- Concluir / reabrir -->
-                                <Border Grid.Column="1" WidthRequest="30" HeightRequest="30" StrokeShape="RoundRectangle 15"
-                                        StrokeThickness="2" Stroke="{AppThemeBinding Light={StaticResource TextoSuave}, Dark={StaticResource TextoSuaveEscuro}}"
-                                        HorizontalOptions="Center" VerticalOptions="Center" BackgroundColor="Transparent">
-                                    <Border.Triggers>
-                                        <DataTrigger TargetType="Border" Binding="{Binding Concluida}" Value="True">
-                                            <Setter Property="BackgroundColor" Value="{StaticResource BaseLaranja}" />
-                                            <Setter Property="Stroke" Value="{StaticResource BaseLaranja}" />
-                                        </DataTrigger>
-                                    </Border.Triggers>
-                                    <Border.GestureRecognizers>
-                                        <TapGestureRecognizer Command="{Binding AlternarConclusaoCommand, Source={RelativeSource AncestorType={x:Type vm:AgendaViewModel}}, x:DataType=vm:AgendaViewModel}"
-                                                              CommandParameter="{Binding .}" />
-                                    </Border.GestureRecognizers>
-                                    <Image Source="ic_check.png" WidthRequest="16" HeightRequest="16" IsVisible="{Binding Concluida}" />
-                                </Border>
+                            <Border Grid.Column="1" StrokeThickness="0" StrokeShape="RoundRectangle 20" Margin="10,0,0,0" Opacity="{Binding Opacidade}"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource Superficie}, Dark={StaticResource SuperficieEscuro}}">
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding Rodando}" Value="True">
+                                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource LaranjaNevoa}, Dark={StaticResource LaranjaNevoaEscuro}}" />
+                                        <Setter Property="Stroke" Value="{StaticResource BaseLaranja}" />
+                                        <Setter Property="StrokeThickness" Value="1.5" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="64">
+                                    <VerticalStackLayout Padding="16,10,4,10" Spacing="4" VerticalOptions="Center">
+                                        <VerticalStackLayout.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding EditarCommand, Source={RelativeSource AncestorType={x:Type vm:AgendaViewModel}}, x:DataType=vm:AgendaViewModel}"
+                                                                  CommandParameter="{Binding .}" />
+                                        </VerticalStackLayout.GestureRecognizers>
+                                        <HorizontalStackLayout Spacing="10">
+                                            <Label Text="{Binding Horario}" IsVisible="{Binding TemHorario}" FontFamily="PlexMono" FontSize="12"
+                                                   TextColor="{AppThemeBinding Light={StaticResource TextoSuave}, Dark={StaticResource TextoSuaveEscuro}}" />
+                                            <Label Text="{Binding TempoNoDia}" IsVisible="{Binding TemTempo}" FontFamily="PlexMono" FontSize="12"
+                                                   TextColor="{AppThemeBinding Light={StaticResource LaranjaTexto}, Dark={StaticResource BaseLaranja}}" />
+                                        </HorizontalStackLayout>
+                                        <Label Text="{Binding Titulo}" Style="{StaticResource Subtitulo}" FontFamily="ManropeBold" TextDecorations="{Binding Decoracao}"
+                                               LineBreakMode="WordWrap" />
+                                        <FlexLayout Wrap="Wrap" AlignItems="Center" JustifyContent="Start">
+                                            <Label Text="{Binding Projeto}" Style="{StaticResource Legenda}" Margin="0,2,10,2" />
+                                            <Border IsVisible="{Binding EhRotina}" Style="{StaticResource Selo}" Margin="0,2,6,2"
+                                                    BackgroundColor="{AppThemeBinding Light={StaticResource LaranjaNevoa}, Dark={StaticResource LaranjaNevoaEscuro}}">
+                                                <Label Text="Rotina" FontFamily="ManropeBold" FontSize="11" TextColor="{AppThemeBinding Light={StaticResource LaranjaTexto}, Dark={StaticResource BaseLaranja}}" />
+                                            </Border>
+                                            <Border IsVisible="{Binding MultiDia}" Style="{StaticResource Selo}" Margin="0,2,6,2">
+                                                <Label Text="{Binding DiaDaTarefa}" FontFamily="ManropeBold" FontSize="11" />
+                                            </Border>
+                                            <Border IsVisible="{Binding Atrasada}" Style="{StaticResource Selo}" BackgroundColor="{StaticResource Perigo}" Margin="0,2,6,2">
+                                                <Label Text="Atrasada" FontFamily="ManropeBold" FontSize="11" TextColor="{StaticResource BaseBranco}" />
+                                            </Border>
+                                            <Label Text="{Binding Prazo}" IsVisible="{Binding TemPrazo}" Style="{StaticResource Legenda}" Margin="0,2,10,2" />
+                                        </FlexLayout>
+                                    </VerticalStackLayout>
 
-                                <VerticalStackLayout Grid.Column="2" Padding="0,14" Spacing="6" VerticalOptions="Center">
-                                    <VerticalStackLayout.GestureRecognizers>
-                                        <TapGestureRecognizer Command="{Binding EditarCommand, Source={RelativeSource AncestorType={x:Type vm:AgendaViewModel}}, x:DataType=vm:AgendaViewModel}"
-                                                              CommandParameter="{Binding .}" />
-                                    </VerticalStackLayout.GestureRecognizers>
-                                    <Label Text="{Binding Titulo}" Style="{StaticResource Subtitulo}" TextDecorations="{Binding Decoracao}"
-                                           LineBreakMode="WordWrap" />
-                                    <FlexLayout Wrap="Wrap" AlignItems="Center" JustifyContent="Start">
-                                        <Label Text="{Binding Projeto}" Style="{StaticResource Legenda}" Margin="0,0,12,0" />
-                                        <Border IsVisible="{Binding EhRotina}" StrokeThickness="0" StrokeShape="RoundRectangle 8"
-                                                BackgroundColor="{AppThemeBinding Light={StaticResource LaranjaNevoa}, Dark={StaticResource LaranjaNevoaEscuro}}"
-                                                Padding="8,2" Margin="0,0,8,0">
-                                            <Label Text="Rotina" FontFamily="ManropeBold" FontSize="11.5" TextColor="{StaticResource LaranjaPressionado}" />
+                                    <HorizontalStackLayout Grid.Column="1" Spacing="2" Padding="0,0,8,0" VerticalOptions="Center">
+                                        <ImageButton Source="ic_play_laranja.png" Style="{StaticResource BotaoIcone}" IsVisible="{Binding Aberta}"
+                                                     SemanticProperties.Description="Iniciar ou pausar cronômetro"
+                                                     Command="{Binding AlternarCronometroCommand, Source={RelativeSource AncestorType={x:Type vm:AgendaViewModel}}, x:DataType=vm:AgendaViewModel}"
+                                                     CommandParameter="{Binding .}">
+                                            <ImageButton.Triggers>
+                                                <DataTrigger TargetType="ImageButton" Binding="{Binding Rodando}" Value="True">
+                                                    <Setter Property="Source" Value="ic_pause_preto.png" />
+                                                    <Setter Property="BackgroundColor" Value="{StaticResource BaseLaranja}" />
+                                                </DataTrigger>
+                                            </ImageButton.Triggers>
+                                        </ImageButton>
+                                        <!-- Concluir / reabrir: anel como na referência; cheio quando concluída -->
+                                        <Border WidthRequest="28" HeightRequest="28" StrokeShape="RoundRectangle 14" Margin="6,0"
+                                                StrokeThickness="2" Stroke="{Binding CorProjeto}" BackgroundColor="Transparent" VerticalOptions="Center">
+                                            <Border.Triggers>
+                                                <DataTrigger TargetType="Border" Binding="{Binding Concluida}" Value="True">
+                                                    <Setter Property="BackgroundColor" Value="{StaticResource BaseLaranja}" />
+                                                    <Setter Property="Stroke" Value="{StaticResource BaseLaranja}" />
+                                                </DataTrigger>
+                                            </Border.Triggers>
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding AlternarConclusaoCommand, Source={RelativeSource AncestorType={x:Type vm:AgendaViewModel}}, x:DataType=vm:AgendaViewModel}"
+                                                                      CommandParameter="{Binding .}" />
+                                            </Border.GestureRecognizers>
+                                            <Image Source="ic_check_preto.png" WidthRequest="16" HeightRequest="16" IsVisible="{Binding Concluida}" />
                                         </Border>
-                                        <Border IsVisible="{Binding MultiDia}" StrokeThickness="1" StrokeShape="RoundRectangle 8"
-                                                Stroke="{AppThemeBinding Light={StaticResource Linha}, Dark={StaticResource LinhaEscuro}}"
-                                                Padding="8,2" Margin="0,0,8,0">
-                                            <Label Text="{Binding DiaDaTarefa}" FontFamily="ManropeBold" FontSize="11.5" />
-                                        </Border>
-                                        <Border IsVisible="{Binding Atrasada}" StrokeThickness="0" StrokeShape="RoundRectangle 8"
-                                                BackgroundColor="{StaticResource Perigo}" Padding="8,2" Margin="0,0,8,0">
-                                            <Label Text="Atrasada" FontFamily="ManropeBold" FontSize="11.5" TextColor="{StaticResource BaseBranco}" />
-                                        </Border>
-                                        <Border IsVisible="{Binding TemHorario}" StrokeThickness="0" StrokeShape="RoundRectangle 8"
-                                                BackgroundColor="{StaticResource BasePreto}" Padding="8,2" Margin="0,0,8,0">
-                                            <Label Text="{Binding Horario}" FontFamily="PlexMono" FontSize="11.5" TextColor="{StaticResource BaseBranco}" />
-                                        </Border>
-                                        <Label Text="{Binding Prazo}" IsVisible="{Binding TemPrazo}" Style="{StaticResource Legenda}" Margin="0,0,12,0" />
-                                        <Label Text="{Binding TempoNoDia}" IsVisible="{Binding TemTempo}" FontFamily="PlexMono" FontSize="12.5"
-                                               TextColor="{StaticResource BaseLaranja}" />
-                                    </FlexLayout>
-                                </VerticalStackLayout>
-
-                                <HorizontalStackLayout Grid.Column="3" Spacing="2" Padding="0,0,10,0" VerticalOptions="Center">
-                                    <ImageButton Source="ic_play_laranja.png" Style="{StaticResource BotaoIcone}" IsVisible="{Binding Aberta}"
-                                                 SemanticProperties.Description="Iniciar ou pausar cronômetro"
-                                                 Command="{Binding AlternarCronometroCommand, Source={RelativeSource AncestorType={x:Type vm:AgendaViewModel}}, x:DataType=vm:AgendaViewModel}"
-                                                 CommandParameter="{Binding .}">
-                                        <ImageButton.Triggers>
-                                            <DataTrigger TargetType="ImageButton" Binding="{Binding Rodando}" Value="True">
-                                                <Setter Property="Source" Value="ic_pause.png" />
-                                                <Setter Property="BackgroundColor" Value="{StaticResource BaseLaranja}" />
-                                            </DataTrigger>
-                                        </ImageButton.Triggers>
-                                    </ImageButton>
-                                    <Button Text="•••" Style="{StaticResource BotaoTexto}" FontSize="16"
-                                            TextColor="{AppThemeBinding Light={StaticResource TextoSuave}, Dark={StaticResource TextoSuaveEscuro}}"
-                                            SemanticProperties.Description="Mais ações"
-                                            Command="{Binding MaisAcoesCommand, Source={RelativeSource AncestorType={x:Type vm:AgendaViewModel}}, x:DataType=vm:AgendaViewModel}"
-                                            CommandParameter="{Binding .}" />
-                                </HorizontalStackLayout>
-                            </Grid>
-                        </Border>
+                                        <Button Text="•••" Style="{StaticResource BotaoTexto}" FontSize="16" Padding="6,6"
+                                                TextColor="{AppThemeBinding Light={StaticResource TextoSuave}, Dark={StaticResource TextoSuaveEscuro}}"
+                                                SemanticProperties.Description="Mais ações"
+                                                Command="{Binding MaisAcoesCommand, Source={RelativeSource AncestorType={x:Type vm:AgendaViewModel}}, x:DataType=vm:AgendaViewModel}"
+                                                CommandParameter="{Binding .}" />
+                                    </HorizontalStackLayout>
+                                </Grid>
+                            </Border>
+                        </Grid>
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
                 <CollectionView.Footer>
@@ -355,7 +473,7 @@
                         <VerticalStackLayout BindableLayout.ItemsSource="{Binding RotinasPrevistas}" Spacing="6">
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate x:DataType="x:String">
-                                    <Border StrokeShape="RoundRectangle 12" StrokeDashArray="4,3" StrokeThickness="1.5"
+                                    <Border StrokeShape="RoundRectangle 18" StrokeDashArray="4,3" StrokeThickness="1.5"
                                             Stroke="{AppThemeBinding Light={StaticResource Linha}, Dark={StaticResource LinhaEscuro}}" Padding="16,12">
                                         <HorizontalStackLayout Spacing="10">
                                             <Image Source="ic_rotina_laranja.png" WidthRequest="18" HeightRequest="18" />

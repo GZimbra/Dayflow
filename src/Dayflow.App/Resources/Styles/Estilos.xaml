@@ -8,7 +8,7 @@
     <x:Double x:Key="TamSubtitulo">17</x:Double>
     <x:Double x:Key="TamCorpo">15</x:Double>
     <x:Double x:Key="TamLegenda">12.5</x:Double>
-    <x:Double x:Key="RaioCartao">16</x:Double>
+    <x:Double x:Key="RaioCartao">22</x:Double>
     <!-- Valores padrão (tablet). Em celular, Infra/Tela.AplicarDensidade troca na inicialização (DynamicResource). -->
     <x:Double x:Key="AltGrafico">300</x:Double>
     <x:Double x:Key="AltGraficoEmpilhado">240</x:Double>
@@ -20,12 +20,12 @@
     </Style>
 
     <Style TargetType="Shell" ApplyToDerivedTypes="True">
-        <Setter Property="Shell.BackgroundColor" Value="{StaticResource BasePreto}" />
+        <Setter Property="Shell.BackgroundColor" Value="{AppThemeBinding Light={StaticResource Trilho}, Dark={StaticResource TrilhoEscuro}}" />
         <Setter Property="Shell.ForegroundColor" Value="{StaticResource BaseBranco}" />
         <Setter Property="Shell.TitleColor" Value="{StaticResource BaseBranco}" />
         <Setter Property="Shell.NavBarHasShadow" Value="False" />
         <Setter Property="Shell.FlyoutBackgroundColor" Value="{AppThemeBinding Light={StaticResource Trilho}, Dark={StaticResource TrilhoEscuro}}" />
-        <Setter Property="Shell.TabBarBackgroundColor" Value="{StaticResource BasePreto}" />
+        <Setter Property="Shell.TabBarBackgroundColor" Value="{AppThemeBinding Light={StaticResource Trilho}, Dark={StaticResource TrilhoEscuro}}" />
         <Setter Property="Shell.TabBarTitleColor" Value="{StaticResource BaseLaranja}" />
         <Setter Property="Shell.TabBarUnselectedColor" Value="#8C8C8C" />
     </Style>
@@ -74,13 +74,13 @@
         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Superficie}, Dark={StaticResource SuperficieEscuro}}" />
         <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource Linha}, Dark={StaticResource LinhaEscuro}}" />
         <Setter Property="StrokeThickness" Value="1" />
-        <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 22" />
         <Setter Property="Padding" Value="{DynamicResource PaddingCartao}" />
     </Style>
     <Style x:Key="Painel" TargetType="Border">
         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SuperficieAlta}, Dark={StaticResource SuperficieAltaEscuro}}" />
         <Setter Property="StrokeThickness" Value="0" />
-        <Setter Property="StrokeShape" Value="RoundRectangle 20" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 26" />
         <Setter Property="Padding" Value="20" />
     </Style>
 
@@ -88,11 +88,11 @@
     <Style TargetType="Button">
         <Setter Property="FontFamily" Value="ManropeSemiBold" />
         <Setter Property="FontSize" Value="15" />
-        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="CornerRadius" Value="24" />
         <Setter Property="Padding" Value="18,12" />
         <Setter Property="MinimumHeightRequest" Value="48" />
         <Setter Property="BackgroundColor" Value="{StaticResource BaseLaranja}" />
-        <Setter Property="TextColor" Value="{StaticResource BaseBranco}" />
+        <Setter Property="TextColor" Value="{StaticResource SobreLaranja}" />
         <Setter Property="VisualStateManager.VisualStateGroups">
             <VisualStateGroupList>
                 <VisualStateGroup x:Name="CommonStates">
@@ -114,19 +114,19 @@
     <Style x:Key="BotaoSecundario" TargetType="Button">
         <Setter Property="FontFamily" Value="ManropeSemiBold" />
         <Setter Property="FontSize" Value="15" />
-        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="CornerRadius" Value="24" />
         <Setter Property="Padding" Value="18,12" />
         <Setter Property="MinimumHeightRequest" Value="48" />
         <Setter Property="BackgroundColor" Value="Transparent" />
         <Setter Property="BorderWidth" Value="1.5" />
-        <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource BasePreto}, Dark={StaticResource BaseBranco}}" />
-        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource BasePreto}, Dark={StaticResource BaseBranco}}" />
+        <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource Linha}, Dark={StaticResource LinhaEscuro}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Texto}, Dark={StaticResource TextoEscuro}}" />
     </Style>
     <Style x:Key="BotaoTexto" TargetType="Button">
         <Setter Property="FontFamily" Value="ManropeSemiBold" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="BackgroundColor" Value="Transparent" />
-        <Setter Property="TextColor" Value="{StaticResource BaseLaranja}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource LaranjaTexto}, Dark={StaticResource BaseLaranja}}" />
         <Setter Property="Padding" Value="10,6" />
         <Setter Property="MinimumHeightRequest" Value="40" />
     </Style>
@@ -136,15 +136,15 @@
         <Setter Property="CornerRadius" Value="20" />
         <Setter Property="Padding" Value="16,8" />
         <Setter Property="MinimumHeightRequest" Value="40" />
-        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Superficie}, Dark={StaticResource SuperficieEscuro}}" />
-        <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource Linha}, Dark={StaticResource LinhaEscuro}}" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Superficie}, Dark={StaticResource SuperficieAltaEscuro}}" />
+        <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource Linha}, Dark={StaticResource SuperficieAltaEscuro}}" />
         <Setter Property="BorderWidth" Value="1" />
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Texto}, Dark={StaticResource TextoEscuro}}" />
     </Style>
     <Style x:Key="ChipAtivo" TargetType="Button" BasedOn="{StaticResource Chip}">
-        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BasePreto}, Dark={StaticResource BaseBranco}}" />
-        <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource BasePreto}, Dark={StaticResource BaseBranco}}" />
-        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource BaseBranco}, Dark={StaticResource BasePreto}}" />
+        <Setter Property="BackgroundColor" Value="{StaticResource BaseLaranja}" />
+        <Setter Property="BorderColor" Value="{StaticResource BaseLaranja}" />
+        <Setter Property="TextColor" Value="{StaticResource SobreLaranja}" />
     </Style>
     <Style x:Key="BotaoIcone" TargetType="ImageButton">
         <Setter Property="WidthRequest" Value="44" />
@@ -215,6 +215,36 @@
     </Style>
     <Style TargetType="RefreshView">
         <Setter Property="RefreshColor" Value="{StaticResource BaseLaranja}" />
+    </Style>
+
+    <!-- 1.5: KPI e pílulas -->
+    <Style x:Key="CartaoKpi" TargetType="Border" BasedOn="{StaticResource Cartao}">
+        <Setter Property="Padding" Value="18,16" />
+    </Style>
+    <Style x:Key="CartaoDestaque" TargetType="Border" BasedOn="{StaticResource Cartao}">
+        <Setter Property="Background" Value="{StaticResource GradienteLaranja}" />
+        <Setter Property="BackgroundColor" Value="{StaticResource BaseLaranja}" />
+        <Setter Property="Stroke" Value="{StaticResource BaseLaranja}" />
+    </Style>
+    <Style x:Key="NumeroKpi" TargetType="Label">
+        <Setter Property="FontFamily" Value="ManropeBold" />
+        <Setter Property="FontSize" Value="{DynamicResource TamTitulo}" />
+        <Setter Property="CharacterSpacing" Value="-0.3" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Texto}, Dark={StaticResource TextoEscuro}}" />
+    </Style>
+    <Style x:Key="IconeKpi" TargetType="Border">
+        <Setter Property="WidthRequest" Value="36" />
+        <Setter Property="HeightRequest" Value="36" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 18" />
+        <Setter Property="Padding" Value="8" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource LaranjaNevoa}, Dark={StaticResource LaranjaNevoaEscuro}}" />
+    </Style>
+    <Style x:Key="Selo" TargetType="Border">
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 10" />
+        <Setter Property="Padding" Value="9,3" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SuperficieAlta}, Dark={StaticResource SuperficieAltaEscuro}}" />
     </Style>
     <Style x:Key="Divisor" TargetType="BoxView">
         <Setter Property="HeightRequest" Value="1" />

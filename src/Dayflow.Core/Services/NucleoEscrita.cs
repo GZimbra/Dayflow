@@ -94,9 +94,35 @@ internal static class NucleoEscrita
             if (cabe <= 0) continue;
             SomarSegundos(c, ativo.TarefaId, fatia.Dia, cabe, null);
             gerados.Add(new RegistroGerado(ativo.TarefaId, fatia.Dia, (int)cabe));
+            GravarSessao(c, relogio, ativo.TarefaId, fatia.Dia, inicio, cabe);
         }
         log.LogInformation("Cronômetro pausado: {Fatias} registro(s)", gerados.Count);
         return gerados;
+    }
+
+    /// <summary>
+    /// Guarda em que horário do dia a fatia aconteceu (visão "Por hora"). Hora local do fuso atual;
+    /// sessões com menos de 1 min não viram bloco (o tempo continua somado no RegistroDiario).
+    /// </summary>
+    private static void GravarSessao(SQLiteConnection c, IRelogioCivil relogio, int tarefaId, DateOnly dia, DateTime inicioSessaoUtc, long segundos)
+    {
+        var iniDiaUtc = relogio.InicioDoDiaUtc(dia);
+        var iniUtc = inicioSessaoUtc > iniDiaUtc ? inicioSessaoUtc : iniDiaUtc;
+        var ini = MinutoLocal(relogio, dia, iniUtc);
+        var fim = Math.Min(1440, MinutoLocal(relogio, dia, iniUtc.AddSeconds(segundos), fim: true));
+        ini = Math.Clamp(ini, 0, 1439);
+        if (fim - ini < 1) return;
+        c.Execute("INSERT INTO SessaoTempo (TarefaId, Data, InicioMin, FimMin) VALUES (?1, ?2, ?3, ?4)",
+            tarefaId, Mapeamento.Dia(dia), ini, fim);
+    }
+
+    private static int MinutoLocal(IRelogioCivil relogio, DateOnly dia, DateTime utc, bool fim = false)
+    {
+        var local = TimeZoneInfo.ConvertTimeFromUtc(utc, relogio.Fuso);
+        var d = DateOnly.FromDateTime(local);
+        if (d > dia) return 1440; // terminou exatamente na meia-noite seguinte
+        var min = local.Hour * 60 + local.Minute;
+        return fim && local.Second > 0 ? min + (local.Second >= 30 ? 1 : 0) : min;
     }
 
     private sealed class MinMax

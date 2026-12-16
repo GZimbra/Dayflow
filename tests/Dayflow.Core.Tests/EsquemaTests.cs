@@ -15,9 +15,9 @@ public class EsquemaTests
         Assert.Contains("IX_Tarefa_ProjetoId", idx);
         Assert.Contains("IX_Tarefa_DataInicio", idx);
         Assert.Contains("UX_RegistroDiario_Data_TarefaId", idx);
-        Assert.Equal(3, await a.Banco.LerAsync(c => c.ExecuteScalar<int>("PRAGMA user_version")));
+        Assert.Equal(5, await a.Banco.LerAsync(c => c.ExecuteScalar<int>("PRAGMA user_version")));
         a.Reabrir(); // idempotente
-        Assert.Equal(3, await a.Banco.LerAsync(c => c.ExecuteScalar<int>("PRAGMA user_version")));
+        Assert.Equal(5, await a.Banco.LerAsync(c => c.ExecuteScalar<int>("PRAGMA user_version")));
     }
 
     [Fact]

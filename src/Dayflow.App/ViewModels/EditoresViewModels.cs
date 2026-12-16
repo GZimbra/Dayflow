@@ -251,11 +251,12 @@ public sealed partial class CorOpcao(string hex) : ObservableObject
 public sealed partial class EditorProjetoViewModel(
     ServicoProjetos projetos, INavegacao nav, IDialogos dialogos, ILogger<EditorProjetoViewModel> log) : VmBase(dialogos, log)
 {
-    /// <summary>Paleta de projetos derivada da identidade (laranja/preto) + tons distinguíveis para gráficos.</summary>
+    /// <summary>Paleta de projetos (1.5): Web Orange Knightec + tons distinguíveis entre si e legíveis no tema escuro
+    /// (pílulas da timeline e séries dos gráficos). Sem preto: some no fundo escuro.</summary>
     public static readonly string[] Paleta =
     [
-        "#F26A1B", "#111111", "#FF9A57", "#5A5A5A", "#B84A0E", "#9C9C9C",
-        "#2E7D9A", "#2E9E6A", "#C9A227", "#7A4FB0", "#D64541", "#3D5A80",
+        "#FFA600", "#FFC94D", "#E0712B", "#3DBE84", "#4C9AFF", "#8B7CF6",
+        "#2EB5C9", "#E5484D", "#C9A227", "#E879A6", "#9C9A94", "#5E7A99",
     ];
 
     private int? _id;

@@ -14,7 +14,7 @@
                     <Label Text="visão do período" Style="{StaticResource Sobrelinha}" />
                     <Label Text="Gráficos" Style="{StaticResource Display}" />
                 </VerticalStackLayout>
-                <Button Grid.Column="1" Text="Exportar PNG" ImageSource="ic_compartilhar.png" VerticalOptions="End"
+                <Button Grid.Column="1" Text="Exportar PNG" ImageSource="ic_compartilhar_preto.png" VerticalOptions="End"
                         Command="{Binding ExportarPngCommand}" />
             </Grid>
 
@@ -28,12 +28,12 @@
                             <Label Text="Horas por projeto" Style="{StaticResource Subtitulo}" VerticalOptions="Center" />
                             <Button Grid.Column="1" Text="Barras" Style="{StaticResource Chip}" Command="{Binding AlternarHorasCommand}" CommandParameter="barras">
                                 <Button.Triggers><DataTrigger TargetType="Button" Binding="{Binding MostrarBarras}" Value="True">
-                                    <Setter Property="BackgroundColor" Value="{StaticResource BasePreto}" /><Setter Property="TextColor" Value="{StaticResource BaseBranco}" />
+                                    <Setter Property="BackgroundColor" Value="{StaticResource BaseLaranja}" /><Setter Property="TextColor" Value="{StaticResource SobreLaranja}" />
                                 </DataTrigger></Button.Triggers>
                             </Button>
                             <Button Grid.Column="2" Text="Pizza" Style="{StaticResource Chip}" Command="{Binding AlternarHorasCommand}" CommandParameter="pizza">
                                 <Button.Triggers><DataTrigger TargetType="Button" Binding="{Binding MostrarPizza}" Value="True">
-                                    <Setter Property="BackgroundColor" Value="{StaticResource BasePreto}" /><Setter Property="TextColor" Value="{StaticResource BaseBranco}" />
+                                    <Setter Property="BackgroundColor" Value="{StaticResource BaseLaranja}" /><Setter Property="TextColor" Value="{StaticResource SobreLaranja}" />
                                 </DataTrigger></Button.Triggers>
                             </Button>
                         </Grid>
@@ -127,20 +127,20 @@
                                 </DataTemplate>
                             </BindableLayout.ItemTemplate>
                         </VerticalStackLayout>
-                        <Border BackgroundColor="{StaticResource BasePreto}" StrokeThickness="0" StrokeShape="RoundRectangle 8" Margin="0,16,0,0" Padding="14,12">
+                        <Border BackgroundColor="{StaticResource BaseLaranja}" StrokeThickness="0" StrokeShape="RoundRectangle 8" Margin="0,16,0,0" Padding="14,12">
                             <Grid ColumnDefinitions="*,110,90,130,190,190" ColumnSpacing="12">
                                 <VerticalStackLayout>
-                                    <Label Text="Total geral" FontFamily="ManropeBold" TextColor="{StaticResource BaseBranco}" />
-                                    <Label Text="{Binding EconomiaTotalRelatorios}" FontSize="12" TextColor="#B3FFFFFF" />
+                                    <Label Text="Total geral" FontFamily="ManropeBold" TextColor="{StaticResource SobreLaranja}" />
+                                    <Label Text="{Binding EconomiaTotalRelatorios}" FontSize="12" TextColor="{StaticResource SobreLaranjaSuave}" />
                                 </VerticalStackLayout>
-                                <Label Grid.Column="2" Text="{Binding EconomiaTotalPessoas}" FontFamily="PlexMono" TextColor="{StaticResource BaseBranco}" HorizontalTextAlignment="End" VerticalOptions="Center" />
+                                <Label Grid.Column="2" Text="{Binding EconomiaTotalPessoas}" FontFamily="PlexMono" TextColor="{StaticResource SobreLaranja}" HorizontalTextAlignment="End" VerticalOptions="Center" />
                                 <VerticalStackLayout Grid.Column="4" VerticalOptions="Center">
-                                    <Label Text="{Binding EconomiaTotalPontual}" FontFamily="PlexMono" TextColor="{StaticResource BaseBranco}" HorizontalTextAlignment="End" />
-                                    <Label Text="pontual" FontSize="11" TextColor="#B3FFFFFF" HorizontalTextAlignment="End" />
+                                    <Label Text="{Binding EconomiaTotalPontual}" FontFamily="PlexMono" TextColor="{StaticResource SobreLaranja}" HorizontalTextAlignment="End" />
+                                    <Label Text="pontual" FontSize="11" TextColor="{StaticResource SobreLaranjaSuave}" HorizontalTextAlignment="End" />
                                 </VerticalStackLayout>
                                 <VerticalStackLayout Grid.Column="5" VerticalOptions="Center">
-                                    <Label Text="{Binding EconomiaTotalMes}" FontFamily="PlexMono" TextColor="{StaticResource BaseLaranja}" HorizontalTextAlignment="End" />
-                                    <Label Text="recorrente por mês" FontSize="11" TextColor="#B3FFFFFF" HorizontalTextAlignment="End" />
+                                    <Label Text="{Binding EconomiaTotalMes}" FontFamily="PlexMono" TextColor="{StaticResource SobreLaranja}" HorizontalTextAlignment="End" />
+                                    <Label Text="recorrente por mês" FontSize="11" TextColor="{StaticResource SobreLaranjaSuave}" HorizontalTextAlignment="End" />
                                 </VerticalStackLayout>
                             </Grid>
                         </Border>
@@ -212,19 +212,19 @@
                                 </DataTemplate>
                             </BindableLayout.ItemTemplate>
                         </VerticalStackLayout>
-                        <Border BackgroundColor="{StaticResource BasePreto}" StrokeThickness="0" StrokeShape="RoundRectangle 8" Padding="14,12">
+                        <Border BackgroundColor="{StaticResource BaseLaranja}" StrokeThickness="0" StrokeShape="RoundRectangle 8" Padding="14,12">
                             <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="4">
-                                <Label Text="Total geral" FontFamily="ManropeBold" TextColor="{StaticResource BaseBranco}" />
-                                <Label Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding EconomiaTotalRelatorios}" FontSize="12" TextColor="#B3FFFFFF" LineBreakMode="WordWrap" />
-                                <Label Grid.Row="2" Text="Pessoas" FontSize="13" TextColor="#B3FFFFFF" />
-                                <Label Grid.Row="2" Grid.Column="1" Text="{Binding EconomiaTotalPessoas}" FontFamily="PlexMono" TextColor="{StaticResource BaseBranco}" HorizontalTextAlignment="End" />
-                                <Label Grid.Row="3" Text="Pontual · por mês" FontSize="13" TextColor="#B3FFFFFF" />
+                                <Label Text="Total geral" FontFamily="ManropeBold" TextColor="{StaticResource SobreLaranja}" />
+                                <Label Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding EconomiaTotalRelatorios}" FontSize="12" TextColor="{StaticResource SobreLaranjaSuave}" LineBreakMode="WordWrap" />
+                                <Label Grid.Row="2" Text="Pessoas" FontSize="13" TextColor="{StaticResource SobreLaranjaSuave}" />
+                                <Label Grid.Row="2" Grid.Column="1" Text="{Binding EconomiaTotalPessoas}" FontFamily="PlexMono" TextColor="{StaticResource SobreLaranja}" HorizontalTextAlignment="End" />
+                                <Label Grid.Row="3" Text="Pontual · por mês" FontSize="13" TextColor="{StaticResource SobreLaranjaSuave}" />
                                 <Label Grid.Row="3" Grid.Column="1" FontFamily="PlexMono" HorizontalTextAlignment="End">
                                     <Label.FormattedText>
                                         <FormattedString>
-                                            <Span Text="{Binding EconomiaTotalPontual}" TextColor="{StaticResource BaseBranco}" />
-                                            <Span Text=" · " TextColor="#B3FFFFFF" />
-                                            <Span Text="{Binding EconomiaTotalMes}" TextColor="{StaticResource BaseLaranja}" />
+                                            <Span Text="{Binding EconomiaTotalPontual}" TextColor="{StaticResource SobreLaranja}" />
+                                            <Span Text=" · " TextColor="{StaticResource SobreLaranjaSuave}" />
+                                            <Span Text="{Binding EconomiaTotalMes}" TextColor="{StaticResource SobreLaranja}" />
                                         </FormattedString>
                                     </Label.FormattedText>
                                 </Label>

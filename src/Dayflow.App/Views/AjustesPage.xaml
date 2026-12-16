@@ -6,14 +6,14 @@
              x:DataType="vm:AjustesViewModel"
              Title="Ajustes">
     <ScrollView SafeAreaEdges="Container">
-        <VerticalStackLayout Padding="{OnIdiom Phone='16,16', Default='28,24'}" Spacing="20" MaximumWidthRequest="860" HorizontalOptions="Start">
+        <VerticalStackLayout Padding="{OnIdiom Phone='16,16', Default='28,24'}" Spacing="20" MaximumWidthRequest="860" HorizontalOptions="Fill">
             <VerticalStackLayout>
                 <Label Text="preferências" Style="{StaticResource Sobrelinha}" />
                 <Label Text="Ajustes" Style="{StaticResource Display}" />
             </VerticalStackLayout>
 
-            <!-- Lembretes -->
-            <Border Style="{StaticResource Cartao}">
+            <!-- Lembretes (Android: AlarmManager + notificação; no Windows ainda não há agendador) -->
+            <Border Style="{StaticResource Cartao}" IsVisible="{OnPlatform WinUI=False, Default=True}">
                 <VerticalStackLayout Spacing="16">
                     <Grid ColumnDefinitions="*,Auto">
                         <VerticalStackLayout>
@@ -44,7 +44,7 @@
                                         <DataTrigger TargetType="Button" Binding="{Binding Marcado}" Value="True">
                                             <Setter Property="BackgroundColor" Value="{StaticResource BaseLaranja}" />
                                             <Setter Property="BorderColor" Value="{StaticResource BaseLaranja}" />
-                                            <Setter Property="TextColor" Value="{StaticResource BaseBranco}" />
+                                            <Setter Property="TextColor" Value="{StaticResource SobreLaranja}" />
                                         </DataTrigger>
                                     </Button.Triggers>
                                 </Button>
@@ -62,20 +62,37 @@
                 <Grid x:Name="GradeAparencia" ColumnDefinitions="*,240" RowDefinitions="Auto,Auto" RowSpacing="12" ColumnSpacing="12">
                     <Label Text="Tema" Style="{StaticResource Subtitulo}" VerticalOptions="Center" />
                     <Picker Grid.Column="1" ItemsSource="{Binding Temas}" SelectedItem="{Binding Tema}" />
-                    <Label Grid.Row="1" Text="Orientação da tela" Style="{StaticResource Subtitulo}" VerticalOptions="Center" />
-                    <Picker Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Orientacoes}" SelectedItem="{Binding Orientacao}" />
+                    <Label Grid.Row="1" Text="Orientação da tela" Style="{StaticResource Subtitulo}" VerticalOptions="Center"
+                           IsVisible="{OnPlatform WinUI=False, Default=True}" />
+                    <Picker Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Orientacoes}" SelectedItem="{Binding Orientacao}"
+                            IsVisible="{OnPlatform WinUI=False, Default=True}" />
                 </Grid>
             </Border>
 
+            <!-- Compartilhar histórico (celular <-> PC) -->
+            <Border Style="{StaticResource Cartao}">
+                <VerticalStackLayout Spacing="12">
+                    <VerticalStackLayout>
+                        <Label Text="Compartilhar histórico" Style="{StaticResource Subtitulo}" />
+                        <Label Text="{Binding DicaHistorico}" Style="{StaticResource Legenda}" />
+                    </VerticalStackLayout>
+                    <FlexLayout Wrap="Wrap">
+                        <Button Text="Exportar histórico" Margin="0,0,12,8" Command="{Binding ExportarHistoricoCommand}" />
+                        <Button Text="Importar histórico" Margin="0,0,12,8" Style="{StaticResource BotaoSecundario}" Command="{Binding ImportarHistoricoCommand}" />
+                    </FlexLayout>
+                    <Label Text="{Binding StatusHistorico}" FontFamily="ManropeSemiBold" TextColor="{StaticResource BaseLaranja}" />
+                </VerticalStackLayout>
+            </Border>
+
             <!-- Privacidade -->
-            <Border Style="{StaticResource Cartao}" BackgroundColor="{StaticResource BasePreto}" Stroke="{StaticResource BasePreto}">
+            <Border Style="{StaticResource Cartao}" BackgroundColor="{StaticResource BaseLaranja}" Stroke="{StaticResource BaseLaranja}">
                 <VerticalStackLayout Spacing="10">
-                    <Label Text="Privacidade" Style="{StaticResource Subtitulo}" TextColor="{StaticResource BaseBranco}" />
-                    <Label TextColor="#D4D4D4" FontSize="14"
-                           Text="O Dayflow funciona 100% offline. O app não tem permissão de acesso à internet, não usa conta, nuvem, anúncios, analytics nem relatório de falhas. O banco fica só neste aparelho e está excluído do backup do Google. Dados só saem quando você exporta um relatório ou o log pelo menu de compartilhamento." />
-                    <Button Text="Exportar log de diagnóstico" Style="{StaticResource BotaoSecundario}" BorderColor="{StaticResource BaseBranco}"
-                            TextColor="{StaticResource BaseBranco}" HorizontalOptions="Start" Command="{Binding ExportarLogCommand}" />
-                    <Label Text="{Binding Versao}" FontSize="12" TextColor="#8A8A8A" />
+                    <Label Text="Privacidade" Style="{StaticResource Subtitulo}" TextColor="{StaticResource SobreLaranja}" />
+                    <Label TextColor="{StaticResource SobreLaranja}" FontSize="14"
+                           Text="O Dayflow funciona 100% offline. O app não tem permissão de acesso à internet, não usa conta, nuvem, anúncios, analytics nem relatório de falhas. O banco fica só neste aparelho e está excluído do backup do Google. Dados só saem quando você exporta um relatório, o histórico ou o log pelo menu de compartilhamento." />
+                    <Button Text="Exportar log de diagnóstico" Style="{StaticResource BotaoSecundario}" BorderColor="{StaticResource SobreLaranja}"
+                            TextColor="{StaticResource SobreLaranja}" HorizontalOptions="Start" Command="{Binding ExportarLogCommand}" />
+                    <Label Text="{Binding Versao}" FontSize="12" TextColor="{StaticResource SobreLaranjaSuave}" />
                 </VerticalStackLayout>
             </Border>
         </VerticalStackLayout>

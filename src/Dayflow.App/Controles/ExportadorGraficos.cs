@@ -27,8 +27,8 @@ public static class ExportadorGraficos
     private const int AlturaGrafico = 620;
     private const int Margem = 48;
     private const int LinhaTabela = 56;
-    private static readonly SKColor Laranja = SKColor.Parse("#F26A1B");
-    private static readonly SKColor Preto = SKColor.Parse("#111111");
+    private static readonly SKColor Laranja = SKColor.Parse("#FFA600");
+    private static readonly SKColor Preto = SKColor.Parse("#17171A");
 
     public static string Titulo(GraficoExportavel g) => g switch
     {

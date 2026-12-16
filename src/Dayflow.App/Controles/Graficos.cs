@@ -16,16 +16,16 @@ public sealed record TemaGrafico(SKColor Texto, SKColor TextoSuave, SKColor Fund
 
     /// <summary>Tema fixo claro para PNG exportado (legível em qualquer visualizador, independente do tema do app).</summary>
     public static TemaGrafico Exportacao() => new(
-        SKColor.Parse("#111111"), SKColor.Parse("#6B6B6B"), SKColors.White, SKColor.Parse("#E5E5E2"), CarregarFonte());
+        SKColor.Parse("#17171A"), SKColor.Parse("#6B6B6B"), SKColors.White, SKColor.Parse("#E5E5E2"), CarregarFonte());
 
     public static TemaGrafico Atual()
     {
         var escuro = Application.Current?.RequestedTheme == AppTheme.Dark;
         return new TemaGrafico(
-            escuro ? SKColor.Parse("#F5F5F5") : SKColor.Parse("#111111"),
-            escuro ? SKColor.Parse("#A3A3A3") : SKColor.Parse("#6B6B6B"),
+            escuro ? SKColor.Parse("#F5F3EF") : SKColor.Parse("#17171A"),
+            escuro ? SKColor.Parse("#A09D96") : SKColor.Parse("#6E6A63"),
             SKColors.Transparent,
-            escuro ? SKColor.Parse("#2B2B2B") : SKColor.Parse("#E5E5E2"),
+            escuro ? SKColor.Parse("#2E2E33") : SKColor.Parse("#E6E2DA"),
             CarregarFonte());
     }
 
@@ -145,7 +145,7 @@ public static class DesenhoSeguro
 public static class FabricaGraficos
 {
     private const float TamRotulo = 26f;
-    private static readonly SKColor Laranja = SKColor.Parse("#F26A1B");
+    private static readonly SKColor Laranja = SKColor.Parse("#FFA600");
 
     public static Chart HorasBarras(IReadOnlyList<HorasProjeto> horas, TemaGrafico t) => Estilizar(new BarChart
     {
@@ -226,8 +226,8 @@ public sealed class GraficoEmpilhado : SKCanvasView
         set => SetValue(DadosProperty, value);
     }
 
-    private static readonly SKColor Claro = SKColor.Parse("#FDD3B5");
-    private static readonly SKColor Forte = SKColor.Parse("#C24D0B");
+    private static readonly SKColor Claro = SKColor.Parse("#FFE2A8");
+    private static readonly SKColor Forte = SKColor.Parse("#B87400");
 
     protected override void OnPaintSurface(SKPaintSurfaceEventArgs e)
     {

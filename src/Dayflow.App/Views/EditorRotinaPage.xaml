@@ -32,7 +32,7 @@
                                         <DataTrigger TargetType="Button" Binding="{Binding Marcado}" Value="True">
                                             <Setter Property="BackgroundColor" Value="{StaticResource BaseLaranja}" />
                                             <Setter Property="BorderColor" Value="{StaticResource BaseLaranja}" />
-                                            <Setter Property="TextColor" Value="{StaticResource BaseBranco}" />
+                                            <Setter Property="TextColor" Value="{StaticResource SobreLaranja}" />
                                         </DataTrigger>
                                     </Button.Triggers>
                                 </Button>
